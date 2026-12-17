@@ -78,7 +78,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Laurent Peronnet · AGPL-3.0-or-later"
         COMBINE_HIDPI_IMAGES: YES
-        # Icône de l'app : App/Assets.xcassets/AppIcon (source : docs/icon/draw.py).
+        # Icône de l'app : App/AppIcon.icon (Icon Composer). Xcode en tire aussi AppIcon.icns pour les
+        # macOS d'avant 26 ; docs/icon/icon.png en est un rendu, pour les README.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - target: AdeonaTunnel

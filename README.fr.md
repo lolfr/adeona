@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon/icon.png" width="160" alt=""></p>
+
 # Adeona
 
 > Garde le tunnel du Mac sur la meilleure connexion, et le ramène à la maison.
