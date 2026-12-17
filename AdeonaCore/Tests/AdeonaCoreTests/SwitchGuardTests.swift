@@ -183,9 +183,10 @@ struct TunnelEchoVerifierTests {
         let start = ContinuousClock.now
         let result = await verifier.verify(budget: .milliseconds(500), through: 16)
         #expect(result == .noReply)
-        // Vraie horloge : 5 échos en 500 ms, ou moins quand une attente de 100 ms déborde sous
-        // charge (4 vus le 17/12, en local et sur la CI). Jamais plus : le budget est tenu.
-        #expect((3...5).contains(echo.calls.count))
+        // Vraie horloge : les échos sont prévus à 0, 100… 400 ms, et ceux qu'une machine lente
+        // n'a pas lancés avant la fin du budget ne partent pas (4 vus en local, 2 sur la CI de
+        // GitHub, le 17/12). Ce qui compte : au moins un, jamais plus que prévu, budget tenu.
+        #expect((1...5).contains(echo.calls.count))
         #expect(ContinuousClock.now - start < .seconds(2))
     }
 
