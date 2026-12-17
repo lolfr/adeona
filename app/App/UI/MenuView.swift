@@ -139,10 +139,13 @@ private struct TunnelBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle(isOn: Binding(get: { state.tunnel != .off }, set: { model.setTunnel($0) })) {
+                // Toute la largeur au libellé : l'interrupteur reste calé à droite, quelle que soit
+                // la longueur de la ligne du dessous (le délai en ms changeait sa position).
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Tunnel sécurisé")
                     subline
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .toggleStyle(.switch).controlSize(.small)
             .disabled(model.tunnel.manager == nil)
@@ -154,6 +157,7 @@ private struct TunnelBlock: View {
                         .font(.caption).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .toggleStyle(.switch).controlSize(.small)
             .disabled(model.tunnel.manager == nil)
@@ -169,7 +173,7 @@ private struct TunnelBlock: View {
                     .font(.caption).foregroundStyle(Theme.red)
             }
         } else {
-            Text(detail).font(.caption).foregroundStyle(Theme.secondary)
+            Text(detail).font(.caption).monospacedDigit().foregroundStyle(Theme.secondary)
         }
     }
 
