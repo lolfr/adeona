@@ -1,0 +1,96 @@
+From 593aafd7373284ce4187a712407ae5803c6d9be4 Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 14:42:20 +0900
+Subject: [PATCH 3/5] WireGuardKit: keep previous pin on rejection; build fixes
+ for Xcode 27 (NetHealth)
+
+- api-apple.go: wgSetBoundInterface no longer recreates sockets when a
+  live pin is refused on open sockets (the bind kept the previous pin);
+  when sockets are closed and the recreation with the new pin fails, the
+  previous pin is restored and sockets recreated so the tunnel keeps
+  running. Return code -3 = pin rejected, previous pin kept.
+- Package.swift: swift-tools-version 5.3 -> 5.5 (.macOS(.v12) / .iOS(.v15)
+  do not exist in 5.3; resolution fails under Xcode 27).
+- WireGuardKitC.h: include <sys/types.h> for u_int32_t / u_char under
+  strict clang modules.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ Package.swift                         |  2 +-
+ Sources/WireGuardKitC/WireGuardKitC.h |  2 ++
+ Sources/WireGuardKitGo/api-apple.go   | 25 +++++++++++++++++++++----
+ 3 files changed, 24 insertions(+), 5 deletions(-)
+
+diff --git a/Package.swift b/Package.swift
+index 5d15a1b..47618ff 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -1,4 +1,4 @@
+-// swift-tools-version:5.3
++// swift-tools-version:5.5
+ // The swift-tools-version declares the minimum version of Swift required to build this package.
+ 
+ import PackageDescription
+diff --git a/Sources/WireGuardKitC/WireGuardKitC.h b/Sources/WireGuardKitC/WireGuardKitC.h
+index 54e4783..928c302 100644
+--- a/Sources/WireGuardKitC/WireGuardKitC.h
++++ b/Sources/WireGuardKitC/WireGuardKitC.h
+@@ -4,6 +4,8 @@
+ #include "key.h"
+ #include "x25519.h"
+ 
++#include <sys/types.h>
++
+ /* From <sys/kern_control.h> */
+ #define CTLIOCGINFO 0xc0644e03UL
+ struct ctl_info {
+diff --git a/Sources/WireGuardKitGo/api-apple.go b/Sources/WireGuardKitGo/api-apple.go
+index f70ba44..68dd222 100644
+--- a/Sources/WireGuardKitGo/api-apple.go
++++ b/Sources/WireGuardKitGo/api-apple.go
+@@ -202,7 +202,7 @@ func wgBumpSockets(tunnelHandle int32) {
+ // the new source address at once instead of waiting for the next data packet.
+ //
+ // Returns 0 on success, -1 unknown handle, -2 bind type unsupported,
+-// -3 socket recreation failed. (NetHealth patch)
++// -3 pin rejected (previous pin kept). (NetHealth patch)
+ //
+ //export wgSetBoundInterface
+ func wgSetBoundInterface(tunnelHandle int32, ifIndex int32) int32 {
+@@ -215,13 +215,30 @@ func wgSetBoundInterface(tunnelHandle int32, ifIndex int32) int32 {
+ 		dev.Errorf("Bind is not a StdNetBind; cannot pin interface")
+ 		return -2
+ 	}
++	prev := bind.BoundInterface()
+ 	err := bind.SetBoundInterface(int(ifIndex))
+-	if err != nil {
+-		dev.Errorf("Unable to pin sockets live to interface %d: %v; recreating sockets", ifIndex, err)
++	if err != nil && bind.IsOpen() {
++		// Live pin refused on open sockets (e.g. ENXIO): SetBoundInterface is
++		// transactional and kept the previous pin, so the tunnel still runs.
++		// Recreating sockets would not make the interface exist.
++		dev.Errorf("Pin to interface %d rejected, keeping %d: %v", ifIndex, prev, err)
++		return -3
+ 	}
+-	if err != nil || !bind.IsOpen() {
++	if !bind.IsOpen() {
++		// Sockets are closed (the previously pinned interface vanished and the
++		// path-change BindUpdate gave up): recreate them with the new pin.
+ 		if err := dev.BindUpdate(); err != nil {
+ 			dev.Errorf("Unable to recreate sockets pinned to interface %d: %v", ifIndex, err)
++			// Explicit pin rejected: restore the previous pin so the tunnel keeps
++			// running and later BindUpdates (path changes) don't fail forever. An
++			// interface vanishing under an existing pin is a different case and
++			// still brings the tunnel down, as §13.3 requires.
++			if prev != int(ifIndex) {
++				_ = bind.SetBoundInterface(prev) // sockets are closed: only records prev
++				if dev.BindUpdate() == nil {
++					dev.Errorf("Restored previous pin %d", prev)
++				}
++			}
+ 			return -3
+ 		}
+ 	}
+-- 
+2.54.0 (Apple Git-157)
+

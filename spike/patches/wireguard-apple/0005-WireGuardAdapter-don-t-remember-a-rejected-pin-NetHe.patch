@@ -1,0 +1,44 @@
+From 3318245431486cd22aa0c4e38b4f2c49e9d436e2 Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 15:17:04 +0900
+Subject: [PATCH 5/5] WireGuardAdapter: don't remember a rejected pin
+ (NetHealth)
+
+setBoundInterface recorded the requested index before calling wgSetBoundInterface.
+On rejection the Go side keeps the previous pin, but the adapter kept the refused
+index and re-applied it in startWireGuardBackend, so the next backend restart would
+bring the tunnel up unpinned instead of on the last working interface. Record the
+index only once the Go side accepted it.
+---
+ Sources/WireGuardKit/WireGuardAdapter.swift | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/Sources/WireGuardKit/WireGuardAdapter.swift b/Sources/WireGuardKit/WireGuardAdapter.swift
+index 4b4fe7f..6da2c14 100644
+--- a/Sources/WireGuardKit/WireGuardAdapter.swift
++++ b/Sources/WireGuardKit/WireGuardAdapter.swift
+@@ -305,16 +305,20 @@ public class WireGuardAdapter {
+     ///   - completionHandler: called on the adapter work queue.
+     public func setBoundInterface(index: UInt32, completionHandler: @escaping (WireGuardAdapterError?) -> Void) {
+         workQueue.async {
+-            self.boundInterfaceIndex = index
+             guard case .started(let handle, _) = self.state else {
+                 // Remembered; applied when the backend starts.
++                self.boundInterfaceIndex = index
+                 completionHandler(nil)
+                 return
+             }
+             let rc = wgSetBoundInterface(handle, Int32(index))
+             if rc == 0 {
++                self.boundInterfaceIndex = index
+                 completionHandler(nil)
+             } else {
++                // Rejected: the Go side kept the previous pin, so keep remembering that one too.
++                // Otherwise a later backend restart would re-apply the refused index and the
++                // tunnel would come back up unpinned instead of on the last working interface.
+                 completionHandler(.setBoundInterface(rc))
+             }
+         }
+-- 
+2.54.0 (Apple Git-157)
+

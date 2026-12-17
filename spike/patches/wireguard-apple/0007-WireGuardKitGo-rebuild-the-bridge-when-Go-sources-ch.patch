@@ -1,0 +1,50 @@
+From 5e74fb24207b5461e32ac8d4c42b24df7fddaade Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 11:29:11 +0100
+Subject: [PATCH] WireGuardKitGo: rebuild the bridge when Go sources change
+ (NetHealth)
+
+The upstream rule for libwg-go-<arch>.a only depends on go.mod, so editing
+api-apple.go or the wireguard-go fork (replace => ../../../wireguard-go)
+left the old library in the extension, silently (2026-11-30: patch 0006
+was absent from the extension until a Clean Build Folder). Depend on the
+Go sources of the bridge and of the fork, plus go.sum; test files are
+left out. Without the neighbouring fork, find prints nothing and the rule
+behaves as upstream.
+
+Checked with xcodebuild: no change -> no rebuild; touching api-apple.go or
+wireguard-go/conn/bind_std.go -> rebuild; touching a _test.go -> no rebuild.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Sources/WireGuardKitGo/Makefile | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/Sources/WireGuardKitGo/Makefile b/Sources/WireGuardKitGo/Makefile
+index 5a8a02f..fa49234 100644
+--- a/Sources/WireGuardKitGo/Makefile
++++ b/Sources/WireGuardKitGo/Makefile
+@@ -35,13 +35,19 @@ $(GOROOT)/.prepared:
+ 	cat goruntime-*.diff | patch -p1 -f -N -r- -d "$(GOROOT)" || echo "warning: goruntime diff did not apply to Go $$(go env GOVERSION); timers will not account for sleep (NetHealth: acceptable for the spike)"
+ 	touch "$@"
+ 
++# NetHealth: the upstream rule only depends on go.mod, so editing api-apple.go or the
++# wireguard-go fork (go.mod: replace => ../../../wireguard-go) silently kept the old library
++# in the extension. Depend on the Go sources too; test files are left out on purpose. Without
++# the neighbouring fork, find prints nothing and the rule behaves as upstream.
++GO_SOURCES := $(wildcard *.go) go.sum $(shell /usr/bin/find ../../../wireguard-go -name '*.go' -not -name '*_test.go' 2>/dev/null)
++
+ define libwg-go-a
+ $(BUILDDIR)/libwg-go-$(1).a: export CGO_ENABLED := 1
+ $(BUILDDIR)/libwg-go-$(1).a: export CGO_CFLAGS := $(CFLAGS_PREFIX) $(ARCH)
+ $(BUILDDIR)/libwg-go-$(1).a: export CGO_LDFLAGS := $(CFLAGS_PREFIX) $(ARCH)
+ $(BUILDDIR)/libwg-go-$(1).a: export GOOS := $(GOOS_$(PLATFORM_NAME))
+ $(BUILDDIR)/libwg-go-$(1).a: export GOARCH := $(GOARCH_$(1))
+-$(BUILDDIR)/libwg-go-$(1).a: $(GOROOT)/.prepared go.mod
++$(BUILDDIR)/libwg-go-$(1).a: $(GOROOT)/.prepared go.mod $(GO_SOURCES)
+ 	go build -ldflags=-w -trimpath -v -o "$(BUILDDIR)/libwg-go-$(1).a" -buildmode c-archive
+ 	rm -f "$(BUILDDIR)/libwg-go-$(1).h"
+ endef
+-- 
+2.54.0 (Apple Git-157)
+

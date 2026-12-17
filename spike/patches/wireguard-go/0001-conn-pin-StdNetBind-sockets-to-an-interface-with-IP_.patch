@@ -1,0 +1,299 @@
+From 19a202d2f1cb5dbe79cc3a5a53d8678a5f1002b2 Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 14:15:34 +0900
+Subject: [PATCH 1/2] conn: pin StdNetBind sockets to an interface with
+ IP_BOUND_IF (NetHealth)
+
+Add StdNetBind.SetBoundInterface(ifIndex) which sets IP_BOUND_IF and
+IPV6_BOUND_IF on the open UDP sockets (Darwin only) and remembers the
+index so that Open re-applies it after a BindUpdate. 0 removes the pin.
+Non-Darwin platforms get a no-op stub returning an error.
+
+This lets a host choose the physical interface carrying the tunnel and
+change it while sessions inside the tunnel stay up.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ conn/bind_std.go            | 17 +++++++
+ conn/boundif_darwin.go      | 83 +++++++++++++++++++++++++++++++
+ conn/boundif_darwin_test.go | 97 +++++++++++++++++++++++++++++++++++++
+ conn/boundif_default.go     | 30 ++++++++++++
+ 4 files changed, 227 insertions(+)
+ create mode 100644 conn/boundif_darwin.go
+ create mode 100644 conn/boundif_darwin_test.go
+ create mode 100644 conn/boundif_default.go
+
+diff --git a/conn/bind_std.go b/conn/bind_std.go
+index f5c8816..678ff97 100644
+--- a/conn/bind_std.go
++++ b/conn/bind_std.go
+@@ -46,6 +46,12 @@ type StdNetBind struct {
+ 
+ 	blackhole4 bool
+ 	blackhole6 bool
++
++	// boundIfIndex scopes the UDP sockets to a single network interface
++	// (IP_BOUND_IF / IPV6_BOUND_IF on Darwin). 0 means unscoped. The value
++	// persists across Open/Close so that socket recreation (BindUpdate)
++	// keeps the pin. See boundif_darwin.go. (NetHealth patch)
++	boundIfIndex int
+ }
+ 
+ func NewStdNetBind() Bind {
+@@ -195,6 +201,12 @@ again:
+ 		return nil, 0, syscall.EAFNOSUPPORT
+ 	}
+ 
++	// Re-apply the interface pin on the freshly created sockets. (NetHealth patch)
++	if err := s.applyBoundInterfaceLocked(); err != nil {
++		s.closeLocked()
++		return nil, 0, err
++	}
++
+ 	return fns, uint16(port), nil
+ }
+ 
+@@ -301,7 +313,12 @@ func (s *StdNetBind) BatchSize() int {
+ func (s *StdNetBind) Close() error {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	return s.closeLocked()
++}
+ 
++// closeLocked closes the sockets; s.mu must be held. The interface pin
++// (boundIfIndex) is deliberately preserved. (NetHealth patch)
++func (s *StdNetBind) closeLocked() error {
+ 	var err1, err2 error
+ 	if s.ipv4 != nil {
+ 		err1 = s.ipv4.Close()
+diff --git a/conn/boundif_darwin.go b/conn/boundif_darwin.go
+new file mode 100644
+index 0000000..23e2a98
+--- /dev/null
++++ b/conn/boundif_darwin.go
+@@ -0,0 +1,83 @@
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2017-2025 WireGuard LLC. All Rights Reserved.
++ *
++ * NetHealth patch: pin the UDP sockets of StdNetBind to a chosen network
++ * interface with IP_BOUND_IF / IPV6_BOUND_IF, and allow re-pinning while
++ * the tunnel is running. Darwin only (macOS, iOS).
++ */
++
++package conn
++
++import (
++	"fmt"
++	"net"
++
++	"golang.org/x/sys/unix"
++)
++
++// SetBoundInterface scopes both UDP sockets to the interface with the given
++// index (see `ifconfig -v` / if_nametoindex). 0 removes the scope.
++//
++// The option is applied immediately on the open sockets, without recreating
++// them: on Darwin, IP_BOUND_IF may be changed at any time on a bound socket
++// and the kernel drops the cached route, so the next sendmsg leaves through
++// the new interface with a source address taken from it. Incoming datagrams
++// are only accepted from that interface from then on.
++//
++// The index is remembered and re-applied by Open, so a BindUpdate (socket
++// recreation after a path change) keeps the pin.
++func (s *StdNetBind) SetBoundInterface(ifIndex int) error {
++	if ifIndex < 0 {
++		return fmt.Errorf("invalid interface index %d", ifIndex)
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.boundIfIndex = ifIndex
++	return s.applyBoundInterfaceLocked()
++}
++
++// BoundInterface returns the currently requested interface index (0 = none).
++func (s *StdNetBind) BoundInterface() int {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.boundIfIndex
++}
++
++// IsOpen reports whether at least one UDP socket is currently open.
++func (s *StdNetBind) IsOpen() bool {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.ipv4 != nil || s.ipv6 != nil
++}
++
++// applyBoundInterfaceLocked sets IP_BOUND_IF / IPV6_BOUND_IF on whichever
++// sockets are open. s.mu must be held.
++func (s *StdNetBind) applyBoundInterfaceLocked() error {
++	if s.ipv4 != nil {
++		if err := setBoundIf(s.ipv4, unix.IPPROTO_IP, unix.IP_BOUND_IF, s.boundIfIndex); err != nil {
++			return fmt.Errorf("IP_BOUND_IF(%d): %w", s.boundIfIndex, err)
++		}
++	}
++	if s.ipv6 != nil {
++		if err := setBoundIf(s.ipv6, unix.IPPROTO_IPV6, unix.IPV6_BOUND_IF, s.boundIfIndex); err != nil {
++			return fmt.Errorf("IPV6_BOUND_IF(%d): %w", s.boundIfIndex, err)
++		}
++	}
++	return nil
++}
++
++func setBoundIf(conn *net.UDPConn, level, opt, ifIndex int) error {
++	sc, err := conn.SyscallConn()
++	if err != nil {
++		return err
++	}
++	var serr error
++	err = sc.Control(func(fd uintptr) {
++		serr = unix.SetsockoptInt(int(fd), level, opt, ifIndex)
++	})
++	if err != nil {
++		return err
++	}
++	return serr
++}
+diff --git a/conn/boundif_darwin_test.go b/conn/boundif_darwin_test.go
+new file mode 100644
+index 0000000..f6b5472
+--- /dev/null
++++ b/conn/boundif_darwin_test.go
+@@ -0,0 +1,97 @@
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2017-2025 WireGuard LLC. All Rights Reserved.
++ *
++ * NetHealth patch tests.
++ */
++
++package conn
++
++import (
++	"net"
++	"testing"
++
++	"golang.org/x/sys/unix"
++)
++
++func getBoundIf(t *testing.T, conn *net.UDPConn, level, opt int) int {
++	t.Helper()
++	sc, err := conn.SyscallConn()
++	if err != nil {
++		t.Fatal(err)
++	}
++	var val int
++	var gerr error
++	if err := sc.Control(func(fd uintptr) {
++		val, gerr = unix.GetsockoptInt(int(fd), level, opt)
++	}); err != nil {
++		t.Fatal(err)
++	}
++	if gerr != nil {
++		t.Fatal(gerr)
++	}
++	return val
++}
++
++func TestSetBoundInterfaceLiveAndAcrossReopen(t *testing.T) {
++	lo, err := net.InterfaceByName("lo0")
++	if err != nil {
++		t.Skip("no lo0:", err)
++	}
++
++	b := NewStdNetBind().(*StdNetBind)
++	if _, _, err := b.Open(0); err != nil {
++		t.Fatal(err)
++	}
++	defer b.Close()
++
++	// Pin on open sockets, without recreating them.
++	if err := b.SetBoundInterface(lo.Index); err != nil {
++		t.Fatal(err)
++	}
++	if got := getBoundIf(t, b.ipv4, unix.IPPROTO_IP, unix.IP_BOUND_IF); got != lo.Index {
++		t.Fatalf("IP_BOUND_IF = %d, want %d", got, lo.Index)
++	}
++	if got := getBoundIf(t, b.ipv6, unix.IPPROTO_IPV6, unix.IPV6_BOUND_IF); got != lo.Index {
++		t.Fatalf("IPV6_BOUND_IF = %d, want %d", got, lo.Index)
++	}
++
++	// Close + Open (what BindUpdate does) must keep the pin.
++	if err := b.Close(); err != nil {
++		t.Fatal(err)
++	}
++	if b.IsOpen() {
++		t.Fatal("expected closed bind")
++	}
++	if got := b.BoundInterface(); got != lo.Index {
++		t.Fatalf("BoundInterface after Close = %d, want %d", got, lo.Index)
++	}
++	if _, _, err := b.Open(0); err != nil {
++		t.Fatal(err)
++	}
++	if got := getBoundIf(t, b.ipv4, unix.IPPROTO_IP, unix.IP_BOUND_IF); got != lo.Index {
++		t.Fatalf("IP_BOUND_IF after reopen = %d, want %d", got, lo.Index)
++	}
++
++	// Unpin.
++	if err := b.SetBoundInterface(0); err != nil {
++		t.Fatal(err)
++	}
++	if got := getBoundIf(t, b.ipv4, unix.IPPROTO_IP, unix.IP_BOUND_IF); got != 0 {
++		t.Fatalf("IP_BOUND_IF after unpin = %d, want 0", got)
++	}
++}
++
++func TestSetBoundInterfaceUnknownIndexFails(t *testing.T) {
++	b := NewStdNetBind().(*StdNetBind)
++	if _, _, err := b.Open(0); err != nil {
++		t.Fatal(err)
++	}
++	defer b.Close()
++
++	// An interface index that does not exist must be rejected by the kernel
++	// (ENXIO), so that the caller knows the pin did not take.
++	if err := b.SetBoundInterface(1 << 20); err == nil {
++		t.Fatal("expected error for nonexistent interface index")
++	}
++}
+diff --git a/conn/boundif_default.go b/conn/boundif_default.go
+new file mode 100644
+index 0000000..86a62ff
+--- /dev/null
++++ b/conn/boundif_default.go
+@@ -0,0 +1,30 @@
++//go:build !darwin
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2017-2025 WireGuard LLC. All Rights Reserved.
++ *
++ * NetHealth patch: no-op counterpart of boundif_darwin.go.
++ */
++
++package conn
++
++import "errors"
++
++// ErrBoundInterfaceUnsupported is returned by SetBoundInterface on platforms
++// without IP_BOUND_IF.
++var ErrBoundInterfaceUnsupported = errors.New("interface pinning is only supported on Darwin")
++
++func (s *StdNetBind) SetBoundInterface(ifIndex int) error {
++	return ErrBoundInterfaceUnsupported
++}
++
++func (s *StdNetBind) BoundInterface() int { return 0 }
++
++func (s *StdNetBind) IsOpen() bool {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.ipv4 != nil || s.ipv6 != nil
++}
++
++func (s *StdNetBind) applyBoundInterfaceLocked() error { return nil }
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,4 @@
+# Dépôts amont épinglés pour spike/vendor/ (voir scripts/bootstrap-vendor.sh et docs/wireguard-patch.md).
+# format : <nom> <url> <sha amont>
+wireguard-go https://git.zx2c4.com/wireguard-go b3bc704ef0ee21a36298601a9e1e5ff90377ac52
+wireguard-apple https://git.zx2c4.com/wireguard-apple 2fec12a6e1f6e3460b6ee483aa00ad29cddadab1

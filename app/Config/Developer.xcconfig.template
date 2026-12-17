@@ -1,0 +1,9 @@
+// Copier en Developer.xcconfig (ignoré par git) et renseigner votre identité Apple Developer.
+//
+// ADEONA_TEAM : votre team id (10 caractères, developer.apple.com › Membership).
+// ADEONA_BUNDLE_ID : l'identifiant de l'app, dans un domaine qui vous appartient. L'extension
+// prend <identifiant>.tunnel et le groupe d'apps <team>.<identifiant>.
+// ⚠️ Ne le changez plus une fois l'app installée : macOS y attache l'extension autorisée et la
+// configuration VPN enregistrée ; un autre identifiant, c'est une autre app.
+ADEONA_TEAM = XXXXXXXXXX
+ADEONA_BUNDLE_ID = org.example.adeona

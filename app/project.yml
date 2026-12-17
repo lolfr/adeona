@@ -1,0 +1,135 @@
+# Adeona — l'app (CDC §6.1). Spec XcodeGen : `xcodegen generate` produit Adeona.xcodeproj.
+# Le .xcodeproj n'est pas versionné ; cette spec fait foi.
+#
+# Sortie de spike/ le 30/11/2026 (consigne d'interface, §9.2) : l'app et l'extension vivent ici,
+# spike/ garde le banc de mesure (scripts, patches, vendor, résultats). Les IDENTIFIANTS ne changent
+# pas : macOS garde l'extension système déjà autorisée et la configuration VPN enregistrée.
+#
+# Trois cibles :
+#   Adeona             app (agent de barre des menus)  $(ADEONA_BUNDLE_ID)
+#   AdeonaTunnel       System Extension    $(ADEONA_BUNDLE_ID).tunnel   NEPacketTunnelProvider + WireGuardKit patché
+# L'identifiant vient de Config/Developer.xcconfig (hors git) ; défaut : org.example.adeona.
+#   WireGuardGoBridgemacOS  cible externe (make) : compile wireguard-go patché en libwg-go.a
+
+name: Adeona
+options:
+  developmentLanguage: fr
+  xcodeVersion: "27.2"
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+configs:
+  Debug: debug
+  Release: release
+
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+
+settings:
+  base:
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    SWIFT_EMIT_LOC_STRINGS: YES
+
+packages:
+  # Forks patchés, reconstruits par spike/scripts/bootstrap-vendor.sh (non versionnés).
+  WireGuardKit:
+    path: ../spike/vendor/wireguard-apple
+  # Logique partagée et testée (CDC §6.2) : bascule gardée, surveillance, reconnaissance de la maison,
+  # état dérivé de l'interface et géométrie de l'icône.
+  AdeonaCore:
+    path: ../AdeonaCore
+
+fileGroups:
+  - Config
+  - project.yml
+
+targets:
+
+  Adeona:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - Shared
+    preBuildScripts:
+      # Garde-fou de l'étape 1d : une équipe renseignée avec l'identifiant d'exemple, c'est un
+      # Developer.xcconfig d'avant le 16/12 auquel manque ADEONA_BUNDLE_ID. Construire quand même
+      # produirait une AUTRE app (org.example.adeona), sans l'extension déjà autorisée.
+      - name: Identité de l'app
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ -n "${ADEONA_TEAM}" ] && [ "${ADEONA_BUNDLE_ID}" = "org.example.adeona" ]; then
+            echo "error: Config/Developer.xcconfig : ADEONA_BUNDLE_ID manque (équipe ${ADEONA_TEAM}, identifiant d'exemple). Ajoutez la ligne ADEONA_BUNDLE_ID = <identifiant de votre app installée>, voir Developer.xcconfig.template."
+            exit 1
+          fi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ADEONA_BUNDLE_ID)
+        PRODUCT_NAME: Adeona
+        CODE_SIGN_ENTITLEMENTS: App/Adeona.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSPrincipalClass: NSApplication
+        # Agent de barre des menus : pas d'icône dans le Dock tant qu'aucune fenêtre n'est ouverte
+        # (l'app passe en .regular à l'ouverture d'une fenêtre, cf. DockPresence).
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Laurent Peronnet · AGPL-3.0-or-later"
+        COMBINE_HIDPI_IMAGES: YES
+        # Icône de l'app : App/Assets.xcassets/AppIcon (source : docs/icon/draw.py).
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: AdeonaTunnel
+        embed: true
+      - package: AdeonaCore
+    scheme:
+      testTargets: []
+
+  AdeonaTunnel:
+    type: system-extension
+    platform: macOS
+    sources:
+      - path: Tunnel
+        excludes:
+          - Info.plist
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ADEONA_BUNDLE_ID).tunnel
+        # macOS cherche une System Extension par son nom de bundle, qui doit être son identifiant :
+        # Contents/Library/SystemExtensions/<identifiant>.tunnel.systemextension.
+        # Sinon OSSystemExtensionRequest échoue avec « Extension not found in App bundle ».
+        PRODUCT_NAME: $(ADEONA_BUNDLE_ID).tunnel
+        # Le module Swift garde un nom lisible ; NEProviderClasses (Info.plist) s'appuie dessus.
+        PRODUCT_MODULE_NAME: AdeonaTunnel
+        CODE_SIGN_ENTITLEMENTS: Tunnel/AdeonaTunnel.entitlements
+        INFOPLIST_FILE: Tunnel/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    dependencies:
+      - package: WireGuardKit
+      - package: AdeonaCore    # §7.4 : HomeDetector (décision testée par swift test)
+      - target: WireGuardGoBridgemacOS
+        link: false
+        embed: false
+
+  WireGuardGoBridgemacOS:
+    platform: macOS
+    legacy:
+      toolPath: /usr/bin/make
+      arguments: "$(ACTION)"
+      passSettings: true
+      workingDirectory: "$(PROJECT_DIR)/../spike/vendor/wireguard-apple/Sources/WireGuardKitGo"
+    settings:
+      base:
+        SDKROOT: macosx
+        PRODUCT_NAME: "$(TARGET_NAME)"
+      configs:
+        Debug:
+          # Une seule architecture en Debug : le build Go double sinon.
+          ARCHS: "$(NATIVE_ARCH_ACTUAL)"
+        Release:
+          ARCHS: "$(ARCHS_STANDARD)"

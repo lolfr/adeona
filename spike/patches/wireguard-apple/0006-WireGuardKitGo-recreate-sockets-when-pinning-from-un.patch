@@ -1,0 +1,59 @@
+From f3608780ad5a9ef66be2a3f598da4231301c88e8 Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 10:10:51 +0100
+Subject: [PATCH] WireGuardKitGo: recreate sockets when pinning from unpinned
+ (NetHealth)
+
+Inside the Network Extension, a live IP_BOUND_IF set on sockets that were
+never pinned is accepted but does not move the traffic: measured on
+2026-11-30, a 0 -> 16 pin kept every packet on the default interface,
+while the same live pin works in an ordinary process and an N -> M live
+pin works in the extension. wgSetBoundInterface now recreates the sockets
+(BindUpdate) when pinning from index 0, and falls back to unpinned if the
+recreation fails.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Sources/WireGuardKitGo/api-apple.go | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/Sources/WireGuardKitGo/api-apple.go b/Sources/WireGuardKitGo/api-apple.go
+index 68dd222..a4d3e08 100644
+--- a/Sources/WireGuardKitGo/api-apple.go
++++ b/Sources/WireGuardKitGo/api-apple.go
+@@ -196,6 +196,8 @@ func wgBumpSockets(tunnelHandle int32) {
+ // wgSetBoundInterface pins the tunnel's UDP sockets to the network interface
+ // with the given index (IP_BOUND_IF / IPV6_BOUND_IF); 0 removes the pin.
+ // The pin is applied live when possible and survives socket recreation.
++// Pinning from the unpinned state always recreates the sockets (the live
++// option has no effect there inside a Network Extension).
+ // If the sockets are closed (e.g. the previously pinned interface vanished
+ // and BindUpdate gave up) or the live setsockopt fails, the sockets are
+ // recreated with the new pin. A keepalive is then sent so the peer learns
+@@ -224,6 +226,23 @@ func wgSetBoundInterface(tunnelHandle int32, ifIndex int32) int32 {
+ 		dev.Errorf("Pin to interface %d rejected, keeping %d: %v", ifIndex, prev, err)
+ 		return -3
+ 	}
++	if prev == 0 && ifIndex != 0 && bind.IsOpen() {
++		// From unpinned to pinned, inside the Network Extension the live
++		// IP_BOUND_IF is accepted but does not move the traffic: measured on
++		// 30/11, it stayed on the default interface, while the same 0 → N live
++		// pin works in an ordinary process and N → M works in the extension.
++		// Recreate the sockets so the pin applies from the first packet. Costs a
++		// new source port, not the WireGuard session.
++		if err := dev.BindUpdate(); err != nil {
++			dev.Errorf("Unable to recreate sockets pinned to interface %d: %v; back to unpinned", ifIndex, err)
++			_ = bind.SetBoundInterface(0)
++			if !bind.IsOpen() {
++				_ = dev.BindUpdate()
++			}
++			return -3
++		}
++		dev.Verbosef("Sockets recreated to pin from unpinned to interface index %d", ifIndex)
++	}
+ 	if !bind.IsOpen() {
+ 		// Sockets are closed (the previously pinned interface vanished and the
+ 		// path-change BindUpdate gave up): recreate them with the new pin.
+-- 
+2.54.0 (Apple Git-157)
+

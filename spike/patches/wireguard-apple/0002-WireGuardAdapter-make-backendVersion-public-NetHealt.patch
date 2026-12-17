@@ -1,0 +1,28 @@
+From fad5f4eb8f5e9240e559adc711a7a1abf1f1c16b Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 14:26:40 +0900
+Subject: [PATCH 2/5] WireGuardAdapter: make backendVersion public (NetHealth)
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ Sources/WireGuardKit/WireGuardAdapter.swift | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/Sources/WireGuardKit/WireGuardAdapter.swift b/Sources/WireGuardKit/WireGuardAdapter.swift
+index 847da68..4b4fe7f 100644
+--- a/Sources/WireGuardKit/WireGuardAdapter.swift
++++ b/Sources/WireGuardKit/WireGuardAdapter.swift
+@@ -97,8 +97,8 @@ public class WireGuardAdapter {
+         return nil
+     }
+ 
+-    /// Returns a WireGuard version.
+-    class var backendVersion: String {
++    /// Returns a WireGuard version. (NetHealth patch: made public)
++    public class var backendVersion: String {
+         guard let ver = wgVersion() else { return "unknown" }
+         let str = String(cString: ver)
+         free(UnsafeMutableRawPointer(mutating: ver))
+-- 
+2.54.0 (Apple Git-157)
+

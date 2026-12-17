@@ -1,0 +1,3992 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    " (plafond %lld Mbit/s)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (cap %lld Mbit/s)"
+          }
+        }
+      }
+    },
+    " (plafond du hub)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (hub cap)"
+          }
+        }
+      }
+    },
+    " depuis %lld s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " for %lld s"
+          }
+        }
+      }
+    },
+    " par « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " through “%@”"
+          }
+        }
+      }
+    },
+    " · médiane %lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · median %lld ms"
+          }
+        }
+      }
+    },
+    " · trafic revenu en %lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · traffic back in %lld ms"
+          }
+        }
+      }
+    },
+    " · tunnel compris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · tunnel included"
+          }
+        }
+      }
+    },
+    " · via %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · via %@"
+          }
+        }
+      }
+    },
+    " · vérifié en %lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · verified in %lld ms"
+          }
+        }
+      }
+    },
+    "%@ %% de pertes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% loss"
+          }
+        }
+      }
+    },
+    "%@ : préfixe IPv4 illisible « %@ » (exemple : 192.0.2.0/24)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: unreadable IPv4 prefix “%@” (example: 192.0.2.0/24)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ : préfixe IPv4 illisible « %2$@ » (exemple : 192.0.2.0/24)"
+          }
+        }
+      }
+    },
+    "%@ : un mot sans espace attendu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: expected a single word without spaces"
+          }
+        }
+      }
+    },
+    "%@ : « hôte:port » attendu, pas « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: expected “host:port”, not “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ : « hôte:port » attendu, pas « %2$@ »"
+          }
+        }
+      }
+    },
+    "%@ Mo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ MB"
+          }
+        }
+      }
+    },
+    "%@ a disparu · repli sans relance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ disappeared · fallback without restart"
+          }
+        }
+      }
+    },
+    "%@ consommés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ used"
+          }
+        }
+      }
+    },
+    "%@ est un lien au forfait. Le test consommera jusqu'à %@ (%@ par sens)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a metered connection. The test will use up to %@ (%@ each way)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ est un lien au forfait. Le test consommera jusqu'à %2$@ (%3$@ par sens)."
+          }
+        }
+      }
+    },
+    "%@ · %lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld ms"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld ms"
+          }
+        }
+      }
+    },
+    "%@ · aucune perte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · no loss"
+          }
+        }
+      }
+    },
+    "%@ · muet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · silent"
+          }
+        }
+      }
+    },
+    "%@ · muet depuis %lld s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · silent for %lld s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · muet depuis %2$lld s"
+          }
+        }
+      }
+    },
+    "%@ · retour automatique une à deux minutes après celui de la connexion habituelle, ou tout de suite en la choisissant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · automatic switch back one to two minutes after the usual connection returns, or right away by choosing it"
+          }
+        }
+      }
+    },
+    "%lld Mo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MB"
+          }
+        }
+      }
+    },
+    "%lld h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        }
+      }
+    },
+    "%lld millisecondes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld millisecond"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld milliseconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ms"
+          }
+        }
+      }
+    },
+    "%lld ok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ok"
+          }
+        }
+      }
+    },
+    "%lld pannes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld outages"
+          }
+        }
+      }
+    },
+    "%lld ratées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld failed"
+          }
+        }
+      }
+    },
+    "%lld s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        }
+      }
+    },
+    "%lld sections sur 3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of 3 sections"
+          }
+        }
+      }
+    },
+    "%lld · sans réponse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld · no response"
+          }
+        }
+      }
+    },
+    ", au forfait" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", metered"
+          }
+        }
+      }
+    },
+    "1 h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 h"
+          }
+        }
+      }
+    },
+    "1 panne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 outage"
+          }
+        }
+      }
+    },
+    "1 ratée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 failed"
+          }
+        }
+      }
+    },
+    "1 section sur 3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 of 3 sections"
+          }
+        }
+      }
+    },
+    "24 h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 h"
+          }
+        }
+      }
+    },
+    "30 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 d"
+          }
+        }
+      }
+    },
+    "7 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 d"
+          }
+        }
+      }
+    },
+    "Accès maison" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Access"
+          }
+        }
+      }
+    },
+    "Adresse du tunnel illisible, par exemple 10.0.0.2/32." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unreadable tunnel address; expected something like 10.0.0.2/32."
+          }
+        }
+      }
+    },
+    "Aucun préfixe du hub (%@) : le tunnel ne joindrait pas le hub." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hub prefix (%@): the tunnel couldn’t reach the hub."
+          }
+        }
+      }
+    },
+    "Aucune bascule depuis le lancement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No switch since launch."
+          }
+        }
+      }
+    },
+    "Aucune connexion de secours ne fait passer le tunnel. Adeona réessaie seule." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No backup connection can carry the tunnel. Adeona keeps retrying automatically."
+          }
+        }
+      }
+    },
+    "Aucune réponse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No response"
+          }
+        }
+      }
+    },
+    "Automatique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "Autres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        }
+      }
+    },
+    "Bascule %@ → %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch %@ → %@%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bascule %1$@ → %2$@%3$@"
+          }
+        }
+      }
+    },
+    "Bascule gardée : pré-vol, épinglage, vérification sous 2 s." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarded switch: preflight, pinning, verification within 2 s."
+          }
+        }
+      }
+    },
+    "Bascule vers %@ : épinglage refusé par l'extension" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to %@: pinning refused by the extension"
+          }
+        }
+      }
+    },
+    "Bascule vers %@ annulée · retour sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to %@ canceled · back on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bascule vers %1$@ annulée · retour sur %2$@"
+          }
+        }
+      }
+    },
+    "Bascule vers %@ ratée · tunnel dégradé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to %@ failed · tunnel degraded"
+          }
+        }
+      }
+    },
+    "Bascule vers %@ refusée au pré-vol · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to %@ refused at preflight · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bascule vers %1$@ refusée au pré-vol · %2$@"
+          }
+        }
+      }
+    },
+    "Bonne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good"
+          }
+        }
+      }
+    },
+    "Ce préfixe est dans le réseau du hub (%@) : ce n'est pas un préfixe du split." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This prefix is inside the hub’s network (%@): it isn’t a split prefix."
+          }
+        }
+      }
+    },
+    "Ce préfixe est déjà dans la liste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This prefix is already in the list."
+          }
+        }
+      }
+    },
+    "Ce réseau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Network"
+          }
+        }
+      }
+    },
+    "Ce réseau ne sort pas (lien, portail d'accès)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing gets out through this network (link, captive portal)."
+          }
+        }
+      }
+    },
+    "Changement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        }
+      }
+    },
+    "Changement de connexion…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing Connection…"
+          }
+        }
+      }
+    },
+    "Changement en cours…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching…"
+          }
+        }
+      }
+    },
+    "Choisissez une autre connexion, ou passez en mode Automatique." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another connection, or switch to Automatic mode."
+          }
+        }
+      }
+    },
+    "Clé privée du Mac absente ou invalide." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac’s private key is missing or invalid."
+          }
+        }
+      }
+    },
+    "Clé publique du hub absente ou invalide (44 caractères base64)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hub’s public key is missing or invalid (44 base64 characters)."
+          }
+        }
+      }
+    },
+    "Connexion au relais en cours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to the relay."
+          }
+        }
+      }
+    },
+    "Connexion de secours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup Connection"
+          }
+        }
+      }
+    },
+    "Connexion du tunnel…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting Tunnel…"
+          }
+        }
+      }
+    },
+    "Connexion habituelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usual Connection"
+          }
+        }
+      }
+    },
+    "Convient à la visio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good for video calls"
+          }
+        }
+      }
+    },
+    "Correct pour un usage courant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine for everyday use"
+          }
+        }
+      }
+    },
+    "DNS %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS %@"
+          }
+        }
+      }
+    },
+    "DNS : adresses IPv4 séparées par des virgules attendues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS: expected comma-separated IPv4 addresses"
+          }
+        }
+      }
+    },
+    "Dernier changement %@ · %@ → %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last change %@ · %@ → %@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dernier changement %1$@ · %2$@ → %3$@ · %4$@"
+          }
+        }
+      }
+    },
+    "Direct" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct"
+          }
+        }
+      }
+    },
+    "Disponible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available"
+          }
+        }
+      }
+    },
+    "En cas de panne, Adeona change seule de connexion sans couper vos sessions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If there’s an outage, Adeona changes connection automatically without dropping your sessions."
+          }
+        }
+      }
+    },
+    "En cas de panne, Adeona passe seule à la connexion de secours suivante : %@. Quand la connexion habituelle revient, il y retourne seul au bout d'une à deux minutes, ou tout de suite si vous la choisissez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If there’s an outage, Adeona automatically switches to the next backup connection: %@. When the usual connection returns, it switches back automatically after one to two minutes, or right away if you choose it."
+          }
+        }
+      }
+    },
+    "En cas de panne, Adeona relance le tunnel ; le choix de la connexion vous revient." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If there’s an outage, Adeona restarts the tunnel; choosing the connection is up to you."
+          }
+        }
+      }
+    },
+    "En direct · forcé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct · forced"
+          }
+        }
+      }
+    },
+    "En direct%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct%@"
+          }
+        }
+      }
+    },
+    "En panne, bascule seule : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On outage, switches automatically: %@."
+          }
+        }
+      }
+    },
+    "Endpoint illisible : hôte:port, ou [IPv6]:port." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unreadable Endpoint: host:port, or [IPv6]:port."
+          }
+        }
+      }
+    },
+    "Ethernet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethernet"
+          }
+        }
+      }
+    },
+    "Excellente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excellent"
+          }
+        }
+      }
+    },
+    "Faible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poor"
+          }
+        }
+      }
+    },
+    "Fixe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        }
+      }
+    },
+    "HomeSite : un nom sans « / », « # » ni « + » attendu (exemple : home)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HomeSite: expected a name without “/”, “#”, or “+” (example: home)"
+          }
+        }
+      }
+    },
+    "Hors de la maison : passage par le relais." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Away from home: going through the relay."
+          }
+        }
+      }
+    },
+    "Hub (VPS)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub (VPS)"
+          }
+        }
+      }
+    },
+    "Idéal pour la visio et le jeu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideal for video calls and gaming"
+          }
+        }
+      }
+    },
+    "Inactive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive"
+          }
+        }
+      }
+    },
+    "Inconnu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "Interface imposée, aucune bascule auto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface forced, no automatic switch."
+          }
+        }
+      }
+    },
+    "Internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet"
+          }
+        }
+      }
+    },
+    "Internet public, en direct par l'interface" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public Internet, direct through the interface"
+          }
+        }
+      }
+    },
+    "Internet, vu de ce site" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet, as seen from this site"
+          }
+        }
+      }
+    },
+    "Jamais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never"
+          }
+        }
+      }
+    },
+    "Keepalive illisible (secondes)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unreadable keepalive (seconds)."
+          }
+        }
+      }
+    },
+    "L'extension n'a pas encore dit par où passent les routes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The extension hasn’t reported the routes yet."
+          }
+        }
+      }
+    },
+    "La connexion choisie est imposée : aucun changement automatique." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chosen connection is fixed: no automatic changes."
+          }
+        }
+      }
+    },
+    "La connexion est fixée : Adeona ne la changera pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection is fixed: Adeona won’t change it."
+          }
+        }
+      }
+    },
+    "La maison est en ligne, mais son lien vers le relais est tombé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home is online, but its link to the relay is down."
+          }
+        }
+      }
+    },
+    "La maison est injoignable de partout (connexion Internet, box ou serveur)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home is unreachable from everywhere (Internet connection, router, or server)."
+          }
+        }
+      }
+    },
+    "La maison est vivante ; son tunnel vers le hub est tombé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home is up; its tunnel to the hub is down."
+          }
+        }
+      }
+    },
+    "La maison ne répond pas : elle, ou son tunnel vers le hub. Sondes non lues." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home isn’t responding: either home itself or its tunnel to the hub. Probes not read."
+          }
+        }
+      }
+    },
+    "La maison ne répond pas ; la sonde du VPS est muette depuis %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home isn’t responding; the VPS probe has been silent for %@."
+          }
+        }
+      }
+    },
+    "La maison ne répond pas ; la sonde du VPS ne la mesure pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home isn’t responding; the VPS probe doesn’t measure it."
+          }
+        }
+      }
+    },
+    "La maison ne répond pas par son tunnel ; l'autre chemin n'est pas mesuré : elle, ou son tunnel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home isn’t responding through its tunnel; the other path isn’t measured: either home itself or its tunnel."
+          }
+        }
+      }
+    },
+    "La maison répond ; ce service-là, non." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home responds; that service doesn’t."
+          }
+        }
+      }
+    },
+    "La maison répond ; seul un service précis ne répond pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home responds; only one specific service doesn’t."
+          }
+        }
+      }
+    },
+    "Le Mac passe par « %@ » et le tunnel répond en %lld ms." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac is using “%@” and the tunnel responds in %lld ms."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Le Mac passe par « %1$@ » et le tunnel répond en %2$lld ms."
+          }
+        }
+      }
+    },
+    "Le Mac passe par « %@ »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac is using “%@”."
+          }
+        }
+      }
+    },
+    "Le VPS ne répond pas ; Internet marche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The VPS isn’t responding; the Internet works."
+          }
+        }
+      }
+    },
+    "Le hub ne répond pas ; Internet n'est pas mesuré : le Mac ou le hub." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hub isn’t responding; the Internet isn’t measured: either the Mac or the hub."
+          }
+        }
+      }
+    },
+    "Le hub répond mais pas Internet (DNS, route directe)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hub responds, but the Internet doesn’t (DNS, direct route)."
+          }
+        }
+      }
+    },
+    "Le hub répond mais pas par le tunnel (UDP filtré, clé, extension)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hub responds, but not through the tunnel (UDP filtered, key, extension)."
+          }
+        }
+      }
+    },
+    "Le problème vient du réseau auquel le Mac est connecté (câble, borne, portail d'accès ou DNS), pas du relais ni de la maison." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The problem is with the network the Mac is connected to (cable, access point, captive portal, or DNS), not the relay or home."
+          }
+        }
+      }
+    },
+    "Le relais ne répond pas, alors qu'Internet fonctionne." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The relay isn’t responding, even though the Internet works."
+          }
+        }
+      }
+    },
+    "Le relais ne répond pas, alors qu'Internet fonctionne. L'accès à la maison par le relais est interrompu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The relay isn’t responding, even though the Internet works. Home access through the relay is interrupted."
+          }
+        }
+      }
+    },
+    "Le relais ne répond plus par %@%@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The relay is no longer responding through %@%@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Le relais ne répond plus par %1$@%2$@."
+          }
+        }
+      }
+    },
+    "Le relais répond de nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The relay is responding again."
+          }
+        }
+      }
+    },
+    "Le relais répond, mais pas par le tunnel : ce réseau filtre peut-être le tunnel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The relay responds, but not through the tunnel: this network may be blocking the tunnel."
+          }
+        }
+      }
+    },
+    "Le trafic direct ne bascule jamais seul." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic never switches by itself."
+          }
+        }
+      }
+    },
+    "Le trafic passe en direct%@. Rien ne passe par le relais." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traffic goes direct%@. Nothing goes through the relay."
+          }
+        }
+      }
+    },
+    "Le tunnel est coupé : la maison n'est joignable que si vous y êtes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel is off: home is reachable only when you’re there."
+          }
+        }
+      }
+    },
+    "Le tunnel est de retour sur %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel is back on %@."
+          }
+        }
+      }
+    },
+    "Le tunnel fonctionne de nouveau%@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel is working again%@."
+          }
+        }
+      }
+    },
+    "Le tunnel n'est attaché à aucune connexion précise et le tunnel répond en %lld ms." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel isn’t tied to a specific connection and responds in %lld ms."
+          }
+        }
+      }
+    },
+    "Le tunnel n'est attaché à aucune connexion précise." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel isn’t tied to a specific connection."
+          }
+        }
+      }
+    },
+    "Le tunnel ne répond plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel Not Responding"
+          }
+        }
+      }
+    },
+    "Le tunnel ne répondait plus : Adeona le relance sans changer de connexion." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel stopped responding: Adeona is restarting it without changing connection."
+          }
+        }
+      }
+    },
+    "Le tunnel passe par %@%@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel is going through %@%@. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Le tunnel passe par %1$@%2$@. %3$@"
+          }
+        }
+      }
+    },
+    "Le tunnel passe par %@, au forfait, mieux classée dans l'ordre de secours. Retour automatique une à deux minutes après celui de la connexion habituelle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel is going through %@, metered, ranked higher in the fallback order. Automatic switch back one to two minutes after the usual connection returns."
+          }
+        }
+      }
+    },
+    "Lent : les appels risquent de saccader" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow: calls may stutter"
+          }
+        }
+      }
+    },
+    "Les noms de la maison ne se résoudront plus par le Pi-hole, et son filtrage ne s'appliquera plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home names will no longer resolve through the Pi-hole, and its filtering will no longer apply."
+          }
+        }
+      }
+    },
+    "Les nouvelles connexions passeront par %@. Celles déjà ouvertes restent sur %@ tant qu'il est branché : un téléchargement en cours y continue. macOS demande ton autorisation la première fois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New connections will use %@. Those already open stay on %@ while it’s connected: a download in progress continues there. macOS asks for your permission the first time."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Les nouvelles connexions passeront par %1$@. Celles déjà ouvertes restent sur %2$@ tant qu'il est branché : un téléchargement en cours y continue. macOS demande ton autorisation la première fois."
+          }
+        }
+      }
+    },
+    "MTU hors bornes (576 à 9000)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTU out of range (576 to 9000)."
+          }
+        }
+      }
+    },
+    "Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac"
+          }
+        }
+      }
+    },
+    "Maison" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "Manuel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
+          }
+        }
+      }
+    },
+    "Mesure en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measuring"
+          }
+        }
+      }
+    },
+    "Mode Voyage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel Mode"
+          }
+        }
+      }
+    },
+    "Moyenne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fair"
+          }
+        }
+      }
+    },
+    "Adeona cherche une autre connexion." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeona is looking for another connection."
+          }
+        }
+      }
+    },
+    "Adeona, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeona, %@"
+          }
+        }
+      }
+    },
+    "Non branchée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
+          }
+        }
+      }
+    },
+    "Panne du tunnel après %lld échos perdus" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tunnel outage after %lld lost echo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tunnel outage after %lld lost echoes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Panne non localisée : il manque une mesure pour conclure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outage not located: a measurement is missing to conclude."
+          }
+        }
+      }
+    },
+    "Par le hub · forcé, même à la maison" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Through the hub · forced, even at home"
+          }
+        }
+      }
+    },
+    "Par le hub%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Through the hub%@"
+          }
+        }
+      }
+    },
+    "Par le relais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Through the Relay"
+          }
+        }
+      }
+    },
+    "Pas encore mesurée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not measured yet"
+          }
+        }
+      }
+    },
+    "Passage automatique sur « %@ », au forfait lui aussi mais mieux classé, %@, ou tout de suite avec « %@ »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic switch to “%@”, also metered but ranked higher, %@, or right away with “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Passage automatique sur « %1$@ », au forfait lui aussi mais mieux classé, %2$@, ou tout de suite avec « %3$@ »."
+          }
+        }
+      }
+    },
+    "Passage sur %@ ; vos sessions restent ouvertes pendant le changement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching to %@; your sessions stay open during the change."
+          }
+        }
+      }
+    },
+    "Pertes non mesurées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loss not measured"
+          }
+        }
+      }
+    },
+    "Pour joindre la maison, passer par le relais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To reach home, go through the relay"
+          }
+        }
+      }
+    },
+    "Problème" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem"
+          }
+        }
+      }
+    },
+    "Préfixe illisible : une adresse et un masque, par exemple 192.0.2.10/32." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unreadable prefix: enter an address and a mask, for example 192.0.2.10/32."
+          }
+        }
+      }
+    },
+    "RTT %lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTT %lld ms"
+          }
+        }
+      }
+    },
+    "RTT %lld → %lld ms en charge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTT %lld → %lld ms under load"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "RTT %1$lld → %2$lld ms en charge"
+          }
+        }
+      }
+    },
+    "Reconnexion du tunnel…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecting Tunnel…"
+          }
+        }
+      }
+    },
+    "Relais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relay"
+          }
+        }
+      }
+    },
+    "Relais injoignable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relay Unreachable"
+          }
+        }
+      }
+    },
+    "Relais rétabli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relay Restored"
+          }
+        }
+      }
+    },
+    "Relance sans effet · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart had no effect · %@"
+          }
+        }
+      }
+    },
+    "Relance sur un nouveau port%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restarted on a new port%@"
+          }
+        }
+      }
+    },
+    "Repli automatique sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic fallback to %@"
+          }
+        }
+      }
+    },
+    "Repli sur %@ raté (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallback to %@ failed (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Repli sur %1$@ raté (%2$@)"
+          }
+        }
+      }
+    },
+    "Retour automatique sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic switch back to %@"
+          }
+        }
+      }
+    },
+    "Retour automatique sur « %@ » %@, ou tout de suite avec « %@ »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic switch back to “%@” %@, or right away with “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Retour automatique sur « %1$@ » %2$@, ou tout de suite avec « %3$@ »."
+          }
+        }
+      }
+    },
+    "Retour automatique sur « %@ » une à deux minutes après son retour, ou tout de suite avec « %@ »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic switch back to “%@” one to two minutes after it returns, or right away with “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Retour automatique sur « %1$@ » une à deux minutes après son retour, ou tout de suite avec « %2$@ »."
+          }
+        }
+      }
+    },
+    "Retour automatique une à deux minutes après celui de la connexion habituelle, ou à la main depuis le menu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic switch back one to two minutes after the usual connection returns, or manually from the menu."
+          }
+        }
+      }
+    },
+    "Retour sur %@ raté (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch back to %@ failed (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Retour sur %1$@ raté (%2$@)"
+          }
+        }
+      }
+    },
+    "Revenir maintenant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Back Now"
+          }
+        }
+      }
+    },
+    "Rien ne passe par le relais pour joindre la maison." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing goes through the relay to reach home."
+          }
+        }
+      }
+    },
+    "Route : préfixe illisible « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route: unreadable prefix “%@”"
+          }
+        }
+      }
+    },
+    "Routes en direct" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct routes"
+          }
+        }
+      }
+    },
+    "Routes par le hub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routes through the hub"
+          }
+        }
+      }
+    },
+    "Routeur mobile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile Router"
+          }
+        }
+      }
+    },
+    "Réactivité %lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responsiveness %lld ms"
+          }
+        }
+      }
+    },
+    "Sans relais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Relay"
+          }
+        }
+      }
+    },
+    "Sans réponse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No response"
+          }
+        }
+      }
+    },
+    "Score : qualité du chemin vers le hub par cette interface (latence et perte sur 10 minutes). Il ne mesure pas le débit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score: quality of the path to the hub through this interface (latency and loss over 10 minutes). It doesn’t measure speed."
+          }
+        }
+      }
+    },
+    "Secours n° %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup #%lld"
+          }
+        }
+      }
+    },
+    "SpeedtestCeiling : un nombre entier de Mbit/s attendu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpeedtestCeiling: expected a whole number of Mbit/s"
+          }
+        }
+      }
+    },
+    "Suivi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "Suspendu : le Mac est sur le réseau de la maison. Il se rallumera ailleurs, après le portail." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended: the Mac is on the home network. It will turn back on elsewhere, after the captive portal."
+          }
+        }
+      }
+    },
+    "TRAFIC DIRECT · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DIRECT TRAFFIC · %@"
+          }
+        }
+      }
+    },
+    "Topics : un préfixe sans « # » ni « + » attendu (exemple : probes)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topics: expected a prefix without “#” or “+” (example: probes)"
+          }
+        }
+      }
+    },
+    "Toujours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always"
+          }
+        }
+      }
+    },
+    "Toujours en direct, même hors de la maison." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always direct, even away from home."
+          }
+        }
+      }
+    },
+    "Toujours par le relais, même sur le réseau de la maison." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always through the relay, even on the home network."
+          }
+        }
+      }
+    },
+    "Tout ce qui va vers la maison passe par le relais, où que vous soyez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything headed home goes through the relay, wherever you are."
+          }
+        }
+      }
+    },
+    "Tout fonctionne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Is Working"
+          }
+        }
+      }
+    },
+    "Tout le trafic Internet sort par le relais, utile sur un Wi-Fi public. Le réseau local reste en direct." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Internet traffic exits through the relay, useful on public Wi-Fi. The local network stays direct."
+          }
+        }
+      }
+    },
+    "Tout le trafic du Mac passera par l'iPhone : sauvegardes, iCloud et mises à jour comptent sur le forfait." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All of the Mac’s traffic will go through the iPhone: backups, iCloud, and updates count against the data plan."
+          }
+        }
+      }
+    },
+    "Tout le trafic du Mac passera par le routeur mobile : sauvegardes, iCloud et mises à jour comptent sur son forfait." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All of the Mac’s traffic will go through the mobile router: backups, iCloud, and updates count against its data plan."
+          }
+        }
+      }
+    },
+    "Tout par le tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Through the Tunnel"
+          }
+        }
+      }
+    },
+    "Tout répond." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is responding."
+          }
+        }
+      }
+    },
+    "Trafic direct %@ → %@%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic %@ → %@%@%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trafic direct %1$@ → %2$@%3$@%4$@"
+          }
+        }
+      }
+    },
+    "Trafic direct vers %@ abandonné · le tunnel n'a pas basculé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic to %@ abandoned · the tunnel didn’t switch"
+          }
+        }
+      }
+    },
+    "Trafic direct vers %@ annulé · retour sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic to %@ canceled · back on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trafic direct vers %1$@ annulé · retour sur %2$@"
+          }
+        }
+      }
+    },
+    "Trafic direct vers %@ raté · retour arrière impossible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic to %@ failed · rollback impossible"
+          }
+        }
+      }
+    },
+    "Trafic direct vers %@ refusé au pré-vol" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic to %@ refused at preflight"
+          }
+        }
+      }
+    },
+    "Trafic direct vers %@ · ordre non écrit (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic to %@ · order not written (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trafic direct vers %1$@ · ordre non écrit (%2$@)"
+          }
+        }
+      }
+    },
+    "Trafic direct · %@ → %@ · nouvelles connexions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct traffic · %@ → %@ · new connections"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trafic direct · %1$@ → %2$@ · nouvelles connexions"
+          }
+        }
+      }
+    },
+    "Tu choisis. Panne : relance sur place." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose. Outage: restart in place."
+          }
+        }
+      }
+    },
+    "Tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel"
+          }
+        }
+      }
+    },
+    "Tunnel : %@ des échos revenus%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel: %@ of echoes returned%@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tunnel : %1$@ des échos revenus%2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "Tunnel : aucune mesure sur la période." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel: no measurements for this period."
+          }
+        }
+      }
+    },
+    "Tunnel coupé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel Off"
+          }
+        }
+      }
+    },
+    "Tunnel coupé : rien ne passe par le hub." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel off: nothing goes through the hub."
+          }
+        }
+      }
+    },
+    "Tunnel coupé à la main." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel turned off manually."
+          }
+        }
+      }
+    },
+    "Tunnel dégradé · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel degraded · %@"
+          }
+        }
+      }
+    },
+    "Tunnel en panne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel Down"
+          }
+        }
+      }
+    },
+    "Tunnel monté" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel up"
+          }
+        }
+      }
+    },
+    "Tunnel rétabli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel Restored"
+          }
+        }
+      }
+    },
+    "Tunnel rétabli · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel restored · %@"
+          }
+        }
+      }
+    },
+    "Tunnel · %@ → %@ · sans coupure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel · %@ → %@ · no interruption"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tunnel · %1$@ → %2$@ · sans coupure"
+          }
+        }
+      }
+    },
+    "Tunnel · coupé, non concerné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel · off, not affected"
+          }
+        }
+      }
+    },
+    "Tunnel · déjà sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel · already on %@"
+          }
+        }
+      }
+    },
+    "Tunnel · reste sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel · stays on %@"
+          }
+        }
+      }
+    },
+    "Un préfixe en /0 est refusé : le tunnel n'est pas une sortie Internet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A /0 prefix isn’t allowed: the tunnel isn’t an Internet exit."
+          }
+        }
+      }
+    },
+    "Utilisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use"
+          }
+        }
+      }
+    },
+    "Utilisée en direct" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use for direct traffic"
+          }
+        }
+      }
+    },
+    "Verrouillé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        }
+      }
+    },
+    "Vous choisissez la connexion. En cas de panne, Adeona relance le tunnel sans en changer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose the connection. If there’s an outage, Adeona restarts the tunnel without changing it."
+          }
+        }
+      }
+    },
+    "Vous êtes sur le réseau de la maison : accès direct." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re on the home network: direct access."
+          }
+        }
+      }
+    },
+    "Vérification de la nouvelle connexion…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the new connection…"
+          }
+        }
+      }
+    },
+    "Vérification que le trafic passe…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking that traffic gets through…"
+          }
+        }
+      }
+    },
+    "Wi-Fi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        }
+      }
+    },
+    "[%@] : « %@ » manquant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[%@]: “%@” missing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "[%1$@] : « %2$@ » manquant"
+          }
+        }
+      }
+    },
+    "[Home] ignorée : la maison ne sera pas reconnue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[Home] ignored: home won’t be recognized"
+          }
+        }
+      }
+    },
+    "[Hub] ignorée : ni maison reconnue, ni mode Voyage, ni débit par le tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[Hub] ignored: no home recognition, no Travel mode, no speed test through the tunnel"
+          }
+        }
+      }
+    },
+    "[Probes] ignorée : pas de verdict des sondes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[Probes] ignored: no probe verdict"
+          }
+        }
+      }
+    },
+    "aucune interface" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no interface"
+          }
+        }
+      }
+    },
+    "aucune panne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no outages"
+          }
+        }
+      }
+    },
+    "aucune réponse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no response"
+          }
+        }
+      }
+    },
+    "aucune section valable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no valid section"
+          }
+        }
+      }
+    },
+    "autorisation refusée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "permission denied"
+          }
+        }
+      }
+    },
+    "bascule en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "switching"
+          }
+        }
+      }
+    },
+    "bascule ratée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "switch failed"
+          }
+        }
+      }
+    },
+    "bascule ratée · tunnel dégradé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "switch failed · tunnel degraded"
+          }
+        }
+      }
+    },
+    "bascule validée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "switch confirmed"
+          }
+        }
+      }
+    },
+    "caches de Netflix, en direct par l'interface (descente seule)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netflix caches, direct through the interface (download only)"
+          }
+        }
+      }
+    },
+    "ce Mac, vu du hub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this Mac, as seen from the hub"
+          }
+        }
+      }
+    },
+    "cible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "target"
+          }
+        }
+      }
+    },
+    "clé inconnue « %@ » dans [%@]" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown key “%@” in [%@]"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "clé inconnue « %1$@ » dans [%2$@]"
+          }
+        }
+      }
+    },
+    "connexion…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "connecting…"
+          }
+        }
+      }
+    },
+    "contrôle impossible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "couldn’t check"
+          }
+        }
+      }
+    },
+    "coupé · le trafic direct continue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "off · direct traffic continues"
+          }
+        }
+      }
+    },
+    "dans %lld min environ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in about %lld min"
+          }
+        }
+      }
+    },
+    "dans moins d'une minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in less than a minute"
+          }
+        }
+      }
+    },
+    "dans quelques secondes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in a few seconds"
+          }
+        }
+      }
+    },
+    "débit %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "speed test %@"
+          }
+        }
+      }
+    },
+    "hub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hub"
+          }
+        }
+      }
+    },
+    "iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone"
+          }
+        }
+      }
+    },
+    "il y a %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ago"
+          }
+        }
+      }
+    },
+    "inactive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inactive"
+          }
+        }
+      }
+    },
+    "indéterminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "undetermined"
+          }
+        }
+      }
+    },
+    "jusqu'au hub par le tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the hub through the tunnel"
+          }
+        }
+      }
+    },
+    "jusqu'au hub par le tunnel (plafond du hub : %lld Mbit/s)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the hub through the tunnel (hub cap: %lld Mbit/s)"
+          }
+        }
+      }
+    },
+    "l'ancien lien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the previous connection"
+          }
+        }
+      }
+    },
+    "l'interface %u" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interface %u"
+          }
+        }
+      }
+    },
+    "l'ordre précédent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the previous order"
+          }
+        }
+      }
+    },
+    "la connexion actuelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the current connection"
+          }
+        }
+      }
+    },
+    "la connexion habituelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the usual connection"
+          }
+        }
+      }
+    },
+    "la connexion précédente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the previous connection"
+          }
+        }
+      }
+    },
+    "la maison par un autre chemin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "home through another path"
+          }
+        }
+      }
+    },
+    "la précédente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the previous one"
+          }
+        }
+      }
+    },
+    "le hub, par Internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the hub, over the Internet"
+          }
+        }
+      }
+    },
+    "le hub, par le tailnet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the hub, through the tailnet"
+          }
+        }
+      }
+    },
+    "le hub, par le tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the hub, through the tunnel"
+          }
+        }
+      }
+    },
+    "le lien actuel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the current connection"
+          }
+        }
+      }
+    },
+    "le tunnel de la maison vers le hub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the home tunnel to the hub"
+          }
+        }
+      }
+    },
+    "le tunnel n'a pas basculé · rien n'a changé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the tunnel didn’t switch · nothing changed"
+          }
+        }
+      }
+    },
+    "ligne %lld : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "line %lld: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ligne %1$lld : %2$@"
+          }
+        }
+      }
+    },
+    "ligne illisible : « Clé = valeur » attendu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unreadable line: expected “Key = value”"
+          }
+        }
+      }
+    },
+    "maison" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "home"
+          }
+        }
+      }
+    },
+    "ne répond pas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not responding"
+          }
+        }
+      }
+    },
+    "non mesuré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not measured"
+          }
+        }
+      }
+    },
+    "non épinglé · route par défaut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unpinned · default route"
+          }
+        }
+      }
+    },
+    "ok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ok"
+          }
+        }
+      }
+    },
+    "ok · trafic direct sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ok · direct traffic on %@"
+          }
+        }
+      }
+    },
+    "ok · trafic revenu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ok · traffic back"
+          }
+        }
+      }
+    },
+    "ok · trafic revenu en %lld ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ok · traffic back in %lld ms"
+          }
+        }
+      }
+    },
+    "ordre des services" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "service order"
+          }
+        }
+      }
+    },
+    "ordre des services non écrit · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "service order not written · %@"
+          }
+        }
+      }
+    },
+    "pas de route" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no route"
+          }
+        }
+      }
+    },
+    "porte le tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carries the tunnel"
+          }
+        }
+      }
+    },
+    "pré-vol · DNS et TCP par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preflight · DNS and TCP through %@"
+          }
+        }
+      }
+    },
+    "pré-vol …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preflight …"
+          }
+        }
+      }
+    },
+    "pré-vol ✓ · bascule …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preflight ✓ · switch …"
+          }
+        }
+      }
+    },
+    "pré-vol ✓ · bascule ✓ · vérification …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preflight ✓ · switch ✓ · verification …"
+          }
+        }
+      }
+    },
+    "prête" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ready"
+          }
+        }
+      }
+    },
+    "ratée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "failed"
+          }
+        }
+      }
+    },
+    "refusé au pré-vol · %@ ne joint pas Internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "refused at preflight · %@ can’t reach the Internet"
+          }
+        }
+      }
+    },
+    "refusée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "refused"
+          }
+        }
+      }
+    },
+    "refusée au pré-vol · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "refused at preflight · %@"
+          }
+        }
+      }
+    },
+    "relance en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "restarting"
+          }
+        }
+      }
+    },
+    "relance sur place" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "restart in place"
+          }
+        }
+      }
+    },
+    "repli sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fallback to %@"
+          }
+        }
+      }
+    },
+    "retour arrière" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rollback"
+          }
+        }
+      }
+    },
+    "retour arrière impossible · l'ordre sera restauré au prochain lancement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rollback impossible · the order will be restored at next launch"
+          }
+        }
+      }
+    },
+    "retour arrière · %@ conservé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rollback · %@ kept"
+          }
+        }
+      }
+    },
+    "retour arrière · %@ conservée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rollback · %@ kept"
+          }
+        }
+      }
+    },
+    "rien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
+          }
+        }
+      }
+    },
+    "route par défaut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "default route"
+          }
+        }
+      }
+    },
+    "réaction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "warning"
+          }
+        }
+      }
+    },
+    "répond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "responding"
+          }
+        }
+      }
+    },
+    "réseau %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "network %@"
+          }
+        }
+      }
+    },
+    "résumé du %@:%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "summary at %@:%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "résumé du %1$@:%2$@"
+          }
+        }
+      }
+    },
+    "réussite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "success"
+          }
+        }
+      }
+    },
+    "sans DNS, pas de mode Voyage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no DNS, no Travel mode"
+          }
+        }
+      }
+    },
+    "sans serveur de débit, pas de débit par le tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no speed test server, no speed test through the tunnel"
+          }
+        }
+      }
+    },
+    "score %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "score %lld"
+          }
+        }
+      }
+    },
+    "section [%@] en double : la première compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "duplicate section [%@]: the first one counts"
+          }
+        }
+      }
+    },
+    "section inconnue [%@] (attendu : [Home], [Hub], [Probes])" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown section [%@] (expected: [Home], [Hub], [Probes])"
+          }
+        }
+      }
+    },
+    "section mal fermée : « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unclosed section: “%@”"
+          }
+        }
+      }
+    },
+    "service réseau introuvable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "network service not found"
+          }
+        }
+      }
+    },
+    "tout va bien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "all good"
+          }
+        }
+      }
+    },
+    "tunnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tunnel"
+          }
+        }
+      }
+    },
+    "tunnel coupé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tunnel off"
+          }
+        }
+      }
+    },
+    "tunnel de la maison" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "home tunnel"
+          }
+        }
+      }
+    },
+    "tunnel dégradé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tunnel degraded"
+          }
+        }
+      }
+    },
+    "tunnel → %@ · sans coupure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tunnel → %@ · no interruption"
+          }
+        }
+      }
+    },
+    "un service de la maison, vu du hub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a home service, as seen from the hub"
+          }
+        }
+      }
+    },
+    "une autre connexion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "another connection"
+          }
+        }
+      }
+    },
+    "une connexion de secours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a backup connection"
+          }
+        }
+      }
+    },
+    "une à deux minutes après son retour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "one to two minutes after it returns"
+          }
+        }
+      }
+    },
+    "valeur hors section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "value outside a section"
+          }
+        }
+      }
+    },
+    "via %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "via %@"
+          }
+        }
+      }
+    },
+    "voir le journal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "see Log"
+          }
+        }
+      }
+    },
+    "vérification · 2 cibles, sous 20 s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verification · 2 targets, within 20 s"
+          }
+        }
+      }
+    },
+    "vérification ✕ · retour sur %@ …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verification ✕ · back to %@ …"
+          }
+        }
+      }
+    },
+    "« %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        }
+      }
+    },
+    "« %@ » en double : la première compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "duplicate “%@”: the first one counts"
+          }
+        }
+      }
+    },
+    "À la maison, les appareils sont joints directement ; ailleurs, par le relais." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At home, devices are reached directly; elsewhere, through the relay."
+          }
+        }
+      }
+    },
+    "Échec : retour sur %@…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed: switching back to %@…"
+          }
+        }
+      }
+    },
+    "État des routes inconnu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route status unknown"
+          }
+        }
+      }
+    },
+    "Éteint : seul le trafic vers la maison passe par le hub." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: only traffic to home goes through the hub."
+          }
+        }
+      }
+    },
+    "échec" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "failure"
+          }
+        }
+      }
+    },
+    "épinglage refusé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pinning refused"
+          }
+        }
+      }
+    },
+    "épinglage refusé par l'extension" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pinning refused by the extension"
+          }
+        }
+      }
+    },
+    "— Aucun fichier : profil vide. Connexions, bascules et débits Internet fonctionnent ; la maison, le hub et les sondes attendent leur section." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— No file: empty profile. Connections, switches, and Internet speed tests work; home, hub, and probes wait for their section."
+          }
+        }
+      }
+    },
+    "— Hub : absent. Ni maison reconnue, ni mode Voyage, ni débit par le tunnel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— Hub: missing. No home recognition, no Travel mode, no speed test through the tunnel."
+          }
+        }
+      }
+    },
+    "— Maison : absente. La maison n'est jamais reconnue : le trafic vers elle passe toujours par le hub." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— Home: missing. Home is never recognized: traffic to it always goes through the hub."
+          }
+        }
+      }
+    },
+    "— Sondes : absentes. Le canal des sondes reste fermé ; le verdict de panne s'en passe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— Probes: missing. The probe channel stays closed; the outage verdict does without it."
+          }
+        }
+      }
+    },
+    "— non mesuré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— not measured"
+          }
+        }
+      }
+    },
+    "… · sans réponse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "… · no response"
+          }
+        }
+      }
+    },
+    "◉ Tout le trafic IPv4 sort par le hub, l'IPv6 est bloquée. Réseau local et tailnet restent en direct. Si le tunnel tombe, rien ne sort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◉ All IPv4 traffic exits through the hub; IPv6 is blocked. Local network and tailnet stay direct. If the tunnel goes down, nothing gets out."
+          }
+        }
+      }
+    },
+    "◉ répond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◉ responding"
+          }
+        }
+      }
+    },
+    "◎ %@ ne sort pas encore · le tunnel reste sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ %@ can’t get out yet · the tunnel stays on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "◎ %1$@ ne sort pas encore · le tunnel reste sur %2$@"
+          }
+        }
+      }
+    },
+    "◎ Connexion de secours : « %@ »%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Backup connection: “%@”%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "◎ Connexion de secours : « %1$@ »%2$@"
+          }
+        }
+      }
+    },
+    "◎ Connexion de secours en service%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Backup connection in use%@"
+          }
+        }
+      }
+    },
+    "◎ Demandé : s'allumera quand le tunnel sera monté." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Requested: will turn on when the tunnel is up."
+          }
+        }
+      }
+    },
+    "◎ Panne non localisée · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Outage not located · %@"
+          }
+        }
+      }
+    },
+    "◎ Passe d'abord le portail de ce réseau (%@). Nouvel essai toutes les 15 s." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Get through this network’s captive portal first (%@). Retrying every 15 s."
+          }
+        }
+      }
+    },
+    "◎ Vérification du portail de ce réseau…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Checking this network’s captive portal…"
+          }
+        }
+      }
+    },
+    "⚠ Hub : %@ ; %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠ Hub: %@; %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "⚠ Hub : %1$@ ; %2$@."
+          }
+        }
+      }
+    },
+    "⚠ Lu, %@, %lld défauts ci-dessous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠ Read, %@, %lld problems below."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "⚠ Lu, %1$@, %2$lld défauts ci-dessous."
+          }
+        }
+      }
+    },
+    "⚠ Lu, %@, 1 défaut ci-dessous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠ Read, %@, 1 problem below."
+          }
+        }
+      }
+    },
+    "⚠ Maison : %@, mais sans [Hub] elle n'est pas reconnue (rien ne dit quels préfixes garder vers le hub)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠ Home: %@, but without [Hub] it isn’t recognized (nothing says which prefixes to keep toward the hub)."
+          }
+        }
+      }
+    },
+    "✓ Hub : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Hub: %@."
+          }
+        }
+      }
+    },
+    "✓ Lu, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Read, %@."
+          }
+        }
+      }
+    },
+    "✓ Maison : %@, prouvée par le certificat « %@ » sur %@, couverture %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Home: %@, proven by the “%@” certificate on %@, coverage %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "✓ Maison : %1$@, prouvée par le certificat « %2$@ » sur %3$@, couverture %4$@."
+          }
+        }
+      }
+    },
+    "✓ Maison : %@, prouvée par le certificat « %@ » sur %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Home: %@, proven by the “%@” certificate on %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "✓ Maison : %1$@, prouvée par le certificat « %2$@ » sur %3$@."
+          }
+        }
+      }
+    },
+    "✓ Sondes : %@, identité « %@ », sujets « %@/… »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Probes: %@, identity “%@”, topics “%@/…”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "✓ Sondes : %1$@, identité « %2$@ », sujets « %3$@/… »."
+          }
+        }
+      }
+    },
+    "✕ Fichier %@. Le profil lu avant reste en service." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✕ File %@. The previously read profile stays in use."
+          }
+        }
+      }
+    },
+    "✕ Panne · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✕ Outage · %@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "✕ Panne · %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "✕ ne répond pas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✕ not responding"
+          }
+        }
+      }
+    },
+    "✕ Échec : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✕ Failed: %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

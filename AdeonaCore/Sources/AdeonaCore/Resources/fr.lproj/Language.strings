@@ -1,0 +1,2 @@
+/* Langue source des textes de Adeona : macOS doit savoir que le paquet parle français. */
+"language" = "fr";

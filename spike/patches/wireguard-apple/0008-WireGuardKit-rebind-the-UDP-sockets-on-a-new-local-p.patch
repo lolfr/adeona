@@ -1,0 +1,112 @@
+From 10f684b7093e3a32e33efc18c93a0a9468a46d85 Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 12:23:35 +0100
+Subject: [PATCH] WireGuardKit: rebind the UDP sockets on a new local port
+ (NetHealth)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add wgRebind(handle) and WireGuardAdapter.rebind(completionHandler:): the
+sockets are recreated on a new random local port through the UAPI
+(listen_port=0, then BindUpdate), keeping the interface pin, and a
+keepalive tells the hub the new source address. A plain BindUpdate
+reopens on the same port, which does not clear a stuck carrier NAT
+mapping: on 2026-11-30 a mobile link black-holed the tunnel for six
+minutes without any local error, and traffic only came back through a
+new external port. Used by the app's continuous monitor (CDC §7.2).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Sources/WireGuardKit/WireGuardAdapter.swift | 18 ++++++++++++++++
+ Sources/WireGuardKitGo/api-apple.go         | 24 +++++++++++++++++++++
+ Sources/WireGuardKitGo/wireguard.h          |  2 ++
+ 3 files changed, 44 insertions(+)
+
+diff --git a/Sources/WireGuardKit/WireGuardAdapter.swift b/Sources/WireGuardKit/WireGuardAdapter.swift
+index 6da2c14..7958d80 100644
+--- a/Sources/WireGuardKit/WireGuardAdapter.swift
++++ b/Sources/WireGuardKit/WireGuardAdapter.swift
+@@ -28,6 +28,10 @@ public enum WireGuardAdapterError: Error {
+     /// Failure to pin the UDP sockets to an interface (NetHealth patch).
+     /// The payload is the `wgSetBoundInterface` return code.
+     case setBoundInterface(Int32)
++
++    /// Failure to recreate the UDP sockets on a new local port (NetHealth patch).
++    /// The payload is the `wgRebind` return code.
++    case rebind(Int32)
+ }
+ 
+ /// Enum representing internal state of the `WireGuardAdapter`
+@@ -336,6 +340,20 @@ public class WireGuardAdapter {
+         }
+     }
+ 
++    /// Recreate the UDP sockets on a new random local port, keeping the interface pin
++    /// (NetHealth patch). Used by the app's continuous monitor to clear a carrier NAT
++    /// black hole without changing interface.
++    public func rebind(completionHandler: @escaping (WireGuardAdapterError?) -> Void) {
++        workQueue.async {
++            guard case .started(let handle, _) = self.state else {
++                completionHandler(.invalidState)
++                return
++            }
++            let rc = wgRebind(handle)
++            completionHandler(rc == 0 ? nil : .rebind(rc))
++        }
++    }
++
+     // MARK: - Private methods
+ 
+     /// Setup WireGuard log handler.
+diff --git a/Sources/WireGuardKitGo/api-apple.go b/Sources/WireGuardKitGo/api-apple.go
+index a4d3e08..2904f11 100644
+--- a/Sources/WireGuardKitGo/api-apple.go
++++ b/Sources/WireGuardKitGo/api-apple.go
+@@ -283,6 +283,30 @@ func wgGetBoundInterface(tunnelHandle int32) int32 {
+ 	return int32(bind.BoundInterface())
+ }
+ 
++// wgRebind recreates the tunnel's UDP sockets on a new, random local port,
++// keeping the interface pin (Open re-applies it). A plain BindUpdate reopens
++// on the same port, which does not clear a stuck carrier NAT mapping: on
++// 2026-11-30 a mobile link black-holed the tunnel for six minutes without any
++// local error, and traffic only came back through a new external port. A
++// keepalive follows so the hub learns the new source address at once.
++//
++// Returns 0 on success, -1 unknown handle, -2 rebind failed. (NetHealth patch)
++//
++//export wgRebind
++func wgRebind(tunnelHandle int32) int32 {
++	dev, ok := tunnelHandles[tunnelHandle]
++	if !ok {
++		return -1
++	}
++	if err := dev.IpcSet("listen_port=0\n"); err != nil {
++		dev.Errorf("Unable to rebind on a new local port: %v", err)
++		return -2
++	}
++	dev.SendKeepalivesToPeersWithCurrentKeypair()
++	dev.Verbosef("UDP sockets rebound on a new local port")
++	return 0
++}
++
+ //export wgDisableSomeRoamingForBrokenMobileSemantics
+ func wgDisableSomeRoamingForBrokenMobileSemantics(tunnelHandle int32) {
+ 	dev, ok := tunnelHandles[tunnelHandle]
+diff --git a/Sources/WireGuardKitGo/wireguard.h b/Sources/WireGuardKitGo/wireguard.h
+index d41d8d1..d06869d 100644
+--- a/Sources/WireGuardKitGo/wireguard.h
++++ b/Sources/WireGuardKitGo/wireguard.h
+@@ -20,6 +20,8 @@ extern void wgBumpSockets(int handle);
+ /* NetHealth patch: pin the UDP sockets to an interface index (0 = unpin). */
+ extern int32_t wgSetBoundInterface(int handle, int32_t if_index);
+ extern int32_t wgGetBoundInterface(int handle);
++/* NetHealth patch: recreate the UDP sockets on a new random local port, keeping the pin. */
++extern int32_t wgRebind(int handle);
+ extern void wgDisableSomeRoamingForBrokenMobileSemantics(int handle);
+ extern const char *wgVersion();
+ 
+-- 
+2.54.0 (Apple Git-157)
+

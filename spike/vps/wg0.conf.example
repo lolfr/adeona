@@ -1,0 +1,20 @@
+# Hub WireGuard (CDC D5, §4). Configuration minimale pour le spike zéro (§13.3) :
+# un seul spoke, le Mac. Les autres pairs (la maison, d'autres machines) viendront en phase 6.
+#
+# Ports : un seul port d'écoute. La redirection nftables de 443/4500 vers ce port (§6.5)
+# n'est pas nécessaire pour le spike.
+#
+# Observer la bascule depuis le VPS : `watch -n 0.5 wg show wg0` — la ligne « endpoint »
+# du pair Mac doit changer d'adresse source à chaque épinglage, sans nouveau handshake.
+
+[Interface]
+Address = 10.77.0.1/24
+ListenPort = 51820
+PrivateKey = <clé privée du VPS — wg genkey>
+# Pas d'ip_forward ni de règles de forward pour le spike : le Mac ne joint que le VPS.
+
+[Peer]
+# Mac (spoke nomade)
+PublicKey = <clé publique du Mac — affichée par wg pubkey>
+AllowedIPs = 10.77.0.2/32
+# Pas d'Endpoint : le Mac est derrière NAT et change d'adresse, le VPS apprend l'endpoint à chaque paquet.

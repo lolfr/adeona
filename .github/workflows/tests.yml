@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Tests de AdeonaCore : la logique pure (bascule, surveillance, profil, textes), sans signature
+# ni extension. La construction de l'app (Go, patches WireGuard, signature) reste locale.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Xcode le plus récent de l'image
+        run: |
+          xcode=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          swift --version
+      # xcodebuild, pas swift test : il compile le catalogue de textes comme pour l'app. Le
+      # swift test de Swift 6.3 (Xcode 26) le copie sans le compiler, et l'anglais manque alors
+      # à l'exécution (CI du 16/12). Une variable TEST_RUNNER_X arrive aux tests sous le nom X.
+      - name: Tests
+        working-directory: AdeonaCore
+        env:
+          TEST_RUNNER_GITHUB_ACTIONS: "true"
+        run: xcodebuild test -scheme AdeonaCore -destination platform=macOS

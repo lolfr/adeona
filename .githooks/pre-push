@@ -1,0 +1,31 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Garde-fou avant push : refuse un push dont l'ARBRE poussé contient un motif de la liste
+# personnelle (adresses, noms de machines, domaine…). La liste vit hors du dépôt — la versionner
+# publierait ce qu'elle protège : ~/.config/adeona/interdits, ou $ADEONA_INTERDITS.
+# Un motif par ligne (expression régulière étendue, sans distinction de casse), « # » pour un
+# commentaire. Sans liste, le crochet ne fait rien. Installation : git config core.hooksPath .githooks
+# Seul l'arbre de chaque référence poussée est lu, pas l'historique.
+
+list="${ADEONA_INTERDITS:-$HOME/.config/adeona/interdits}"
+# Emplacement d'avant le renommage (NetHealth, 17/12/2026), encore lu s'il est le seul présent.
+[ -f "$list" ] || [ -n "${ADEONA_INTERDITS:-}" ] || list="$HOME/.config/nethealth/interdits"
+[ -r "$list" ] || exit 0
+patterns=$(grep -v -E '^[[:space:]]*(#|$)' "$list")
+[ -n "$patterns" ] || exit 0
+
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue        # suppression d'une branche distante
+    hits=$(git grep -n -I -i -E -f <(printf '%s\n' "$patterns") "$local_sha" -- . 2>/dev/null)
+    if [ -n "$hits" ]; then
+        count=$(printf '%s\n' "$hits" | wc -l | tr -d ' ')
+        echo "pre-push : $local_ref contient $count ligne(s) de la liste $list :" >&2
+        printf '%s\n' "$hits" | sed "s/^$local_sha://" | head -20 >&2
+        [ "$count" -gt 20 ] && echo "  … et $((count - 20)) autre(s)." >&2
+        status=1
+    fi
+done
+[ $status -eq 0 ] || echo "Push refusé. Retirer ces traces, ou, en connaissance de cause : git push --no-verify" >&2
+exit $status

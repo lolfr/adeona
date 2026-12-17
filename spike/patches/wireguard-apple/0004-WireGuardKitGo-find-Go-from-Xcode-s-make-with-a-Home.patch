@@ -1,0 +1,31 @@
+From af99e9f6bb8d8969afe6e3b44533fb370d03b7bd Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 15:10:28 +0900
+Subject: [PATCH 4/5] WireGuardKitGo: find Go from Xcode's make with a Homebrew
+ PATH (NetHealth)
+
+Apple's make 3.81 does not forward the Makefile's exported PATH to $(shell ...), so
+'go env GOROOT' returned empty under Xcode and the goroot/.prepared rule failed with
+'[ -n "" ]'. Pass PATH explicitly in the shell call.
+---
+ Sources/WireGuardKitGo/Makefile | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Sources/WireGuardKitGo/Makefile b/Sources/WireGuardKitGo/Makefile
+index 1686f70..5a8a02f 100644
+--- a/Sources/WireGuardKitGo/Makefile
++++ b/Sources/WireGuardKitGo/Makefile
+@@ -24,7 +24,9 @@ GOOS_iphoneos := ios
+ build: $(DESTDIR)/libwg-go.a
+ version-header: $(DESTDIR)/wireguard-go-version.h
+ 
+-REAL_GOROOT := $(shell go env GOROOT 2>/dev/null)
++# NetHealth: make 3.81 (Xcode) does not pass the exported PATH to $(shell ...), so a Homebrew Go
++# in /opt/homebrew/bin was invisible here and REAL_GOROOT came out empty. Pass PATH explicitly.
++REAL_GOROOT := $(shell PATH="$(PATH)" go env GOROOT 2>/dev/null)
+ export GOROOT := $(BUILDDIR)/goroot
+ $(GOROOT)/.prepared:
+ 	[ -n "$(REAL_GOROOT)" ]
+-- 
+2.54.0 (Apple Git-157)
+

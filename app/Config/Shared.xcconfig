@@ -1,0 +1,31 @@
+// Adeona — spike zéro. Réglages communs aux trois cibles.
+// L'identité de l'app vit dans Developer.xcconfig (hors git) ; voir Developer.xcconfig.template.
+// Valeurs par défaut, qu'il remplace (il est inclus APRÈS : en xcconfig, la dernière affectation
+// gagne) : un identifiant d'exemple et aucune équipe.
+// Noms d'avant le 17/12/2026 (NetHealth), encore acceptés dans un Developer.xcconfig existant :
+// les variables d'Adeona les reprennent, sauf si le fichier pose ADEONA_* lui-même.
+NETHEALTH_BUNDLE_ID = org.example.adeona
+NETHEALTH_TEAM =
+ADEONA_BUNDLE_ID = $(NETHEALTH_BUNDLE_ID)
+ADEONA_TEAM = $(NETHEALTH_TEAM)
+
+#include? "Developer.xcconfig"
+
+MACOSX_DEPLOYMENT_TARGET = 15.0
+SDKROOT = macosx
+SWIFT_VERSION = 5.0
+SWIFT_STRICT_CONCURRENCY = minimal
+MARKETING_VERSION = 0.1.0
+// À AUGMENTER À CHAQUE CHANGEMENT DE L'EXTENSION (app/Tunnel, app/Shared, ou ce qu'elle lie dans
+// AdeonaCore) : macOS ne remplace une extension système que si ce numéro change. Constaté le
+// 08/12 : resté à 7 depuis le 30/11, l'extension chargée n'avait reçu ni le correctif du 02/12
+// (preuve TLS retentée) ni la commande de banc du 06/12, alors que l'app, elle, était à jour.
+CURRENT_PROJECT_VERSION = 24
+
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM = $(ADEONA_TEAM)
+CODE_SIGN_IDENTITY = Apple Development
+ENABLE_HARDENED_RUNTIME = YES
+
+// Le pont Go (libwg-go.a) est déposé par le Makefile dans CONFIGURATION_BUILD_DIR.
+LIBRARY_SEARCH_PATHS = $(inherited) $(BUILT_PRODUCTS_DIR)

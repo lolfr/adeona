@@ -1,0 +1,100 @@
+From 6cb31de1d680a0ffd87dad74190ef211f22848c1 Mon Sep 17 00:00:00 2001
+From: Laurent Peronnet <24944888+lolfr@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 14:42:20 +0900
+Subject: [PATCH 2/2] conn: make SetBoundInterface transactional (NetHealth)
+
+A rejected index (e.g. ENXIO) now restores the previous index and
+re-applies it to the sockets, so a refused pin never breaks a working
+pin nor makes later Opens fail. Test added.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ conn/boundif_darwin.go      | 13 ++++++++++-
+ conn/boundif_darwin_test.go | 43 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 1 deletion(-)
+
+diff --git a/conn/boundif_darwin.go b/conn/boundif_darwin.go
+index 23e2a98..dbd858f 100644
+--- a/conn/boundif_darwin.go
++++ b/conn/boundif_darwin.go
+@@ -27,14 +27,25 @@ import (
+ //
+ // The index is remembered and re-applied by Open, so a BindUpdate (socket
+ // recreation after a path change) keeps the pin.
++//
++// The call is transactional: if the kernel refuses the new index (e.g. ENXIO
++// for an interface that does not exist), the previous index is kept and
++// re-applied to the sockets, so a rejected request never breaks a working
++// pin nor makes later Opens fail.
+ func (s *StdNetBind) SetBoundInterface(ifIndex int) error {
+ 	if ifIndex < 0 {
+ 		return fmt.Errorf("invalid interface index %d", ifIndex)
+ 	}
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	prev := s.boundIfIndex
+ 	s.boundIfIndex = ifIndex
+-	return s.applyBoundInterfaceLocked()
++	if err := s.applyBoundInterfaceLocked(); err != nil {
++		s.boundIfIndex = prev
++		_ = s.applyBoundInterfaceLocked() // best effort: sockets back on the previous pin
++		return err
++	}
++	return nil
+ }
+ 
+ // BoundInterface returns the currently requested interface index (0 = none).
+diff --git a/conn/boundif_darwin_test.go b/conn/boundif_darwin_test.go
+index f6b5472..9a0cfd4 100644
+--- a/conn/boundif_darwin_test.go
++++ b/conn/boundif_darwin_test.go
+@@ -95,3 +95,46 @@ func TestSetBoundInterfaceUnknownIndexFails(t *testing.T) {
+ 		t.Fatal("expected error for nonexistent interface index")
+ 	}
+ }
++
++func TestSetBoundInterfaceRejectedKeepsPreviousPin(t *testing.T) {
++	lo, err := net.InterfaceByName("lo0")
++	if err != nil {
++		t.Skip("no lo0:", err)
++	}
++
++	b := NewStdNetBind().(*StdNetBind)
++	if _, _, err := b.Open(0); err != nil {
++		t.Fatal(err)
++	}
++	defer b.Close()
++
++	if err := b.SetBoundInterface(lo.Index); err != nil {
++		t.Fatal(err)
++	}
++
++	// A refused pin must leave both the recorded index and the sockets on the
++	// previous interface, so the tunnel keeps running and later Opens succeed.
++	if err := b.SetBoundInterface(1 << 20); err == nil {
++		t.Fatal("expected error for nonexistent interface index")
++	}
++	if got := b.BoundInterface(); got != lo.Index {
++		t.Fatalf("BoundInterface after rejected pin = %d, want %d", got, lo.Index)
++	}
++	if got := getBoundIf(t, b.ipv4, unix.IPPROTO_IP, unix.IP_BOUND_IF); got != lo.Index {
++		t.Fatalf("IP_BOUND_IF after rejected pin = %d, want %d", got, lo.Index)
++	}
++	if got := getBoundIf(t, b.ipv6, unix.IPPROTO_IPV6, unix.IPV6_BOUND_IF); got != lo.Index {
++		t.Fatalf("IPV6_BOUND_IF after rejected pin = %d, want %d", got, lo.Index)
++	}
++
++	// And a later socket recreation (what BindUpdate does) still works.
++	if err := b.Close(); err != nil {
++		t.Fatal(err)
++	}
++	if _, _, err := b.Open(0); err != nil {
++		t.Fatalf("Open after rejected pin failed: %v", err)
++	}
++	if got := getBoundIf(t, b.ipv4, unix.IPPROTO_IP, unix.IP_BOUND_IF); got != lo.Index {
++		t.Fatalf("IP_BOUND_IF after reopen = %d, want %d", got, lo.Index)
++	}
++}
+-- 
+2.54.0 (Apple Git-157)
+
