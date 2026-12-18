@@ -78,14 +78,19 @@ anglais sont alors sautés ; `xcodebuild test -scheme AdeonaCore -destination pl
 
 ## Installer
 
-Une extension système ne s'active que depuis `/Applications`. Supprimer l'ancienne copie d'abord :
-`ditto` fusionne les dossiers et laisserait traîner d'anciens fichiers dans l'app.
+Une extension système ne s'active que depuis `/Applications`. Compiler d'abord (⌘B dans Xcode :
+`xcodegen` ne fait que générer le projet), quitter l'app en cours, puis supprimer l'ancienne
+copie : `ditto` fusionne les dossiers et laisserait traîner d'anciens fichiers dans l'app.
 
 ```sh
+osascript -e 'quit app "Adeona"'
 rm -rf /Applications/Adeona.app
-ditto ~/Library/Developer/Xcode/DerivedData/Adeona-*/Build/Products/Debug/Adeona.app /Applications/Adeona.app
+ditto "$(ls -td ~/Library/Developer/Xcode/DerivedData/Adeona-*/Build/Products/Debug/Adeona.app | head -1)" /Applications/Adeona.app
 open /Applications/Adeona.app
 ```
+
+`ls -td … | head -1` prend le build le plus récent, au cas où Xcode en garde plusieurs (un par
+copie du projet). Sans `quit`, `open` ne fait que ramener l'ancienne instance au premier plan.
 
 Au lancement, l'app active elle-même son extension ; la première fois, macOS demande de
 l'autoriser dans Réglages Système › Général › Ouverture et extensions (l'app le rappelle dans son
@@ -141,6 +146,11 @@ fermées, l'interface ne se redessine pas : le temps restant va aux mesures.
 | `docs/` | architecture, patch WireGuard, notes sur l'interface |
 | `spike/` | banc de mesure d'origine : scripts, patches WireGuard, `vendor.lock`, exemple de hub |
 | `.githooks/` | garde-fou facultatif avant un push (voir plus bas) |
+
+L'icône de l'app est un document Icon Composer, `app/App/AppIcon.icon`, dessiné par l'auteur : une
+maison, et dessous un chemin qui se sépare. Pour la changer, remplacer ce dossier et recompiler ;
+Xcode en tire aussi l'icône des macOS d'avant 26. `docs/icon/icon.png`, affiché en tête de cette
+page, en est un rendu (`ictool`, livré avec l'Icon Composer de Xcode).
 
 ## Avant de pousser : le garde-fou
 

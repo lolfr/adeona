@@ -79,14 +79,19 @@ English-text tests are skipped; `xcodebuild test -scheme AdeonaCore -destination
 
 ## Install
 
-A system extension can only be activated from `/Applications`. Remove the old copy first:
-`ditto` merges folders and would leave stale files inside the app.
+A system extension can only be activated from `/Applications`. Build first (⌘B in Xcode:
+`xcodegen` only generates the project), quit the running app, then remove the old copy: `ditto`
+merges folders and would leave stale files inside the app.
 
 ```sh
+osascript -e 'quit app "Adeona"'
 rm -rf /Applications/Adeona.app
-ditto ~/Library/Developer/Xcode/DerivedData/Adeona-*/Build/Products/Debug/Adeona.app /Applications/Adeona.app
+ditto "$(ls -td ~/Library/Developer/Xcode/DerivedData/Adeona-*/Build/Products/Debug/Adeona.app | head -1)" /Applications/Adeona.app
 open /Applications/Adeona.app
 ```
+
+`ls -td … | head -1` takes the most recent build, in case Xcode keeps several (one per copy of
+the project). Without `quit`, `open` only brings the old instance to the front.
 
 At launch the app activates its extension by itself; the first time, macOS asks you to allow it
 in System Settings › General › Login Items & Extensions (the app reminds you in its menu). The
@@ -142,6 +147,11 @@ closed, the interface does not redraw: the remaining time goes to measurements.
 | `docs/` | architecture, WireGuard patch, interface notes (in French) |
 | `spike/` | the original measurement bench: scripts, WireGuard patches, `vendor.lock`, hub example |
 | `.githooks/` | optional pre-push guard (see below) |
+
+The app icon is an Icon Composer document, `app/App/AppIcon.icon`, designed by the author: a
+house, and beneath it a path that forks. To change it, replace that folder and rebuild; Xcode
+also derives the icon for macOS versions before 26. `docs/icon/icon.png`, shown at the top of
+this page, is a render of it (`ictool`, bundled with Xcode's Icon Composer).
 
 ## Before pushing: the guard
 
