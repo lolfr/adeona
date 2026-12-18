@@ -1,27 +1,32 @@
 {
   "fill" : {
     "linear-gradient" : [
-      "display-p3:0.21313,0.28738,0.57204,1.00000",
-      "display-p3:0.05152,0.08115,0.25178,1.00000"
+      "display-p3:0.48964,0.40457,0.15653,1.00000",
+      "display-p3:0.30236,0.19049,0.21759,1.00000"
     ]
   },
   "groups" : [
     {
       "layers" : [
+
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    },
+    {
+      "layers" : [
         {
-          "glass" : true,
-          "image-name" : "calque_seuil 2.svg",
-          "name" : "calque_seuil 2"
-        },
-        {
-          "glass" : true,
-          "image-name" : "calque_chemin 2.svg",
-          "name" : "calque_chemin 2"
-        },
-        {
-          "glass" : false,
-          "image-name" : "calque_halo 2.svg",
-          "name" : "calque_halo 2"
+          "blend-mode" : "multiply",
+          "hidden" : false,
+          "image-name" : "Adeona · macOS app icon@2x.png",
+          "name" : "Adeona · macOS app icon@2x",
+          "opacity" : 1
         }
       ],
       "shadow" : {
