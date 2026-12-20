@@ -73,9 +73,10 @@ Logic tests (failover, monitoring, profile, interface texts):
 cd AdeonaCore && swift test
 ```
 
-With Xcode 26, `swift test` copies the string catalog without compiling it, so the two
-English-text tests are skipped; `xcodebuild test -scheme AdeonaCore -destination platform=macOS`
-(used by the CI) runs them all.
+Some `swift test` toolchains copy the string catalog without compiling it: the two
+English-text tests detect this and skip themselves.
+`xcodebuild test -scheme AdeonaCore -destination platform=macOS` (used by the CI) always
+compiles it and runs them all.
 
 ## Install
 
