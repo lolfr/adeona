@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — localisation de panne (F8), lot 2 : l'étage « Mac seul ». Cadrage
-// du 08/12 (V1 à V7).
+// (V1 à V7).
 //
 // À chaque tour de 30 s de la sonde du score, quatre mesures du Mac :
 //   P  une cible publique, en ICMP par l'interface porteuse        (mesurée ici)
@@ -29,7 +29,7 @@ final class VerdictWatcher {
 
     /// Étage 2 : ce que disent les sondes, lu à chaque tour (lot 3). Sans canal : rien de lu.
     @ObservationIgnored var probes: () -> ProbeSight = { .unread }
-    /// Appelé à chaque verdict annoncé (notifications « relais », cadrage du 12/12).
+    /// Appelé à chaque verdict annoncé (notifications « relais », cadrage).
     @ObservationIgnored var onChange: ((Verdict) -> Void)?
     @ObservationIgnored private var tracker = VerdictTracker()
     @ObservationIgnored private var tunnelSent = 0

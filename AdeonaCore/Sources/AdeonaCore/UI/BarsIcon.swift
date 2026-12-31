@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — icône de barre des menus, style « Barres » (consigne d'interface du 30/11, §4.2).
+// Adeona — icône de barre des menus, style « Barres » (consigne d'interface, §4.2).
 // Géométrie pure dans un cadre de 24 × 16 pt, origine EN HAUT À GAUCHE : une liste de formes que
 // l'app ne fait que tracer. Testée par `swift test` sur les six états de référence (§4.5).
 

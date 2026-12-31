@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — langue des textes. Cadrage du 14/12, I1-I9.
+// Adeona — langue des textes. Cadrage, I1-I9.
 //
 // Le français est la langue source (I2) ; les traductions vivent dans
 // Resources/Localizable.xcstrings, mis à jour par scripts/sync-strings.sh. Un texte sans

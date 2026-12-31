@@ -42,15 +42,15 @@ enum TunnelCommandKind: String, Codable {
     case splitRoutes
     /// Set the routing mode (`mode`), CDC §7.4 three-state switch.
     case routeMode
-    /// Banc, essai de faisabilité de la surveillance app fermée (cadrage du 06/12, X1) : ce que
+    /// Banc, essai de faisabilité de la surveillance app fermée (cadrage, X1) : ce que
     /// l'extension sait faire DE L'INTÉRIEUR — lister les interfaces et leur nom, envoyer un écho
     /// par le tunnel, un écho lié à chaque interface. Ne change rien à l'état du tunnel.
     case probe
-    /// Battement de l'app, toutes les 10 s (relais app fermée, cadrage du 06/12) : « je surveille ».
+    /// Battement de l'app, toutes les 10 s (relais app fermée, cadrage) : « je surveille ».
     /// Porte les réglages dont l'extension aura besoin si l'app se tait (`relay`) ; la réponse rend
     /// ce que l'extension a fait pendant le dernier silence (`relayEvents`).
     case heartbeat
-    /// Mode Voyage (`enabled`) : tout le trafic par le hub, à la main (cadrage du 10/12). L'app ne
+    /// Mode Voyage (`enabled`) : tout le trafic par le hub, à la main (cadrage). L'app ne
     /// l'envoie qu'après le test du portail ; l'extension ignore une demande déjà satisfaite (changer
     /// les AllowedIPs fait passer le tunnel par « reconnexion », qui renvoie la demande).
     case voyage
@@ -138,7 +138,7 @@ struct TunnelStatus: Codable, Equatable {
     var rxBytes: UInt64
     var txBytes: UInt64
     /// Numéro de version (`CFBundleVersion`) de l'extension qui répond. Absent d'une extension
-    /// antérieure à la version 10 : c'est déjà un écart (D4 du 08/12).
+    /// antérieure à la version 10 : c'est déjà un écart (D4).
     var extensionBuild: String?
     /// Version courte (`CFBundleShortVersionString`) de l'extension qui répond. Depuis la version 27,
     /// pour la ligne de version de l'onglet Général.

@@ -15,14 +15,14 @@ struct ReturnPolicyTests {
         policy.target(order: .standard, interfaces: interfaces, carrier: carrier, cleanRounds: { clean[$0] ?? 0 }, now: t0.addingTimeInterval(seconds))
     }
 
-    /// Terrain du 02/12 : tunnel replié sur l'iPhone, Wi-Fi revenu.
+    /// Terrain : tunnel replié sur l'iPhone, Wi-Fi revenu.
     @Test func returnsToWifiOnceItIsReliable() {
         var policy = ReturnPolicy()
         #expect(ask(&policy, [wifi, iphone], carrier: 16, clean: [5: 2]) == nil)
         #expect(ask(&policy, [wifi, iphone], carrier: 16, clean: [5: 3]) == 5)
     }
 
-    /// Notifications (12/12, T3) : délai annoncé = tours propres qui manquent × 30 s.
+    /// Notifications (T3) : délai annoncé = tours propres qui manquent × 30 s.
     @Test func expectedReturnCountsTheMissingCleanRounds() {
         var policy = ReturnPolicy()
         let now = t0
@@ -37,7 +37,7 @@ struct ReturnPolicyTests {
         #expect(policy.expectedReturn(order: .standard, interfaces: [wifi, iphone], carrier: 16, cleanRounds: { _ in 0 }, now: now) == nil)
     }
 
-    /// Essai du 12/12 : 2 tours propres sur 3, le suivant dans 9 s → retour attendu dans 9 s, pas 30.
+    /// Essai : 2 tours propres sur 3, le suivant dans 9 s → retour attendu dans 9 s, pas 30.
     @Test func expectedReturnStartsFromTheNextRound() {
         var policy = ReturnPolicy()
         let soon = policy.expectedReturn(order: .standard, interfaces: [wifi, iphone], carrier: 16,

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — page Statistiques de la fenêtre (consigne du 30/11, §6.3 et étape 7 ; croquis
-// du 06/12, E1 à E5).
+// Adeona — page Statistiques de la fenêtre (consigne, §6.3 et étape 7 ; croquis
+// E1 à E5).
 //
 // Six blocs. Trois sont construits sur le dépôt local (`StatsStore`) et les événements : la frise,
 // les courbes de RTT et la table sur 30 jours. La matrice et l'historique des sites viennent des
-// sondes (F8). Le bloc des débits (F6, lot 1 du 12/12) montre les tests lancés à la main, jamais une
+// sondes (F8). Le bloc des débits (F6, lot 1) montre les tests lancés à la main, jamais une
 // valeur inventée (§6.3, §10.1). Tout le calcul est dans AdeonaCore (`StatsPage`, `Speedtest`,
 // testés) ; cette vue dessine.
 //
-// Refonte du 12/12 : quatre onglets (Disponibilité, Réactivité, Débit, Sites) dans la barre
+// Refonte : quatre onglets (Disponibilité, Réactivité, Débit, Sites) dans la barre
 // d'outils, la période dans un menu à droite, chaque bloc dans une carte.
 //
 // Daltonisme (§7) : chaque série a son STYLE DE TRAIT, la couleur vient en second. Dans la frise,
@@ -25,7 +25,7 @@ struct StatisticsView: View {
     @State private var snapshot: StatsSnapshot?
     @State private var failure: String?
 
-    /// Onglets de la page (refonte du 12/12) : un sujet par onglet au lieu de six blocs empilés.
+    /// Onglets de la page : un sujet par onglet au lieu de six blocs empilés.
     enum Pane: String, CaseIterable, Identifiable {
         case availability, latency, throughput, sites
         var id: String { rawValue }
@@ -387,7 +387,7 @@ private struct RttBlock: View {
 
     var body: some View {
         let series = ordered(snapshot.kinds, by: order)
-        // D6 du 08/12 : un pic ne fixe plus l'échelle ; il est dessiné en haut, avec sa valeur.
+        // D6 : un pic ne fixe plus l'échelle ; il est dessiné en haut, avec sa valeur.
         let ceiling = StatsPage.rttCeiling(plotted)
         Block(title: "Temps de réponse du tunnel") {
             if snapshot.curves.isEmpty && snapshot.tunnelCurves.isEmpty {
@@ -589,7 +589,7 @@ private struct SitesBlock: View {
 // MARK: - Historique des sites (F8, lot 5)
 
 /// Résumés publiés par le service d'historique des sondes pour la période choisie (croquis C1 à C4
-/// du 09/12, §7). Une ligne par cible ; ▸ ouvre
+/// §7). Une ligne par cible ; ▸ ouvre
 /// sa courbe. Redessiné toutes les 30 s pour qu'un résumé vieilli se signale (C3).
 private struct SiteHistoryBlock: View {
     @Environment(AppModel.self) private var model

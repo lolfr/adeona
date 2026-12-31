@@ -54,7 +54,7 @@ final class SystemExtensionActivator: NSObject {
     private let keptCurrent = OSAllocatedUnfairLock(initialState: false)
 
     /// `force` : le bouton « Activer » remplace toujours (en développement on itère à version égale).
-    /// Sans `force` (au lancement de l'app, demande du 16/12) : macOS ne remplace que si la version
+    /// Sans `force` (au lancement de l'app) : macOS ne remplace que si la version
     /// diffère ; à version égale l'extension active est gardée et le tunnel n'est pas coupé.
     func activate(force: Bool = true) async {
         forceReplace.withLock { $0 = force }

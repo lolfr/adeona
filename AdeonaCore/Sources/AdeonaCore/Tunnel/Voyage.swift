@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — mode Voyage, volet T : « tout par le tunnel », allumé à la main.
-// Cadrage du 10/12 (T1 à T8, essai E1).
+// Cadrage (T1 à T8, essai E1).
 //
 // Exception assumée à D3 (CDC §3, §12.3) : le Mac sort sur Internet par le hub, seulement quand
 // l'utilisateur l'allume. Ce fichier ne contient que des décisions pures : les routes à annoncer, le test
@@ -25,7 +25,7 @@ public enum Voyage {
     /// `fc00::/7` couvre les adresses locales, dont celles du tailnet (`fd7a:115c:a1e0::/48`).
     public static let localIPv6 = ["fc00::/7", "fe80::/10", "ff00::/8"]
 
-    /// L'Internet IPv6 (adresses globales). Les routes IPv6 du mode s'y limitent : le 11/12, avec le
+    /// L'Internet IPv6 (adresses globales). Les routes IPv6 du mode s'y limitent : avec le
     /// complément de `localIPv6`, le préfixe NAT64 `64:ff9b::/96` partait aussi dans le tunnel. Sur
     /// un iPhone sur un réseau mobile IPv6 seul, macOS traduit l'IPv4 vers ce préfixe (CLAT) : les paquets du
     /// tunnel lui-même vers le hub y repassaient, boucle, plus rien ne passait.
@@ -37,7 +37,7 @@ public enum Voyage {
     // mode ne s'allume pas : il n'y aurait pas de résolveur.
 
     /// Adresse IPv6 posée sur le tunnel pendant le mode, quand la configuration n'en a pas. Sans
-    /// adresse IPv6, macOS ignore les routes IPv6 du tunnel et l'IPv6 sort EN DIRECT (essai du 11/12,
+    /// adresse IPv6, macOS ignore les routes IPv6 du tunnel et l'IPv6 sort EN DIRECT (essai,
     /// iPhone sur réseau mobile : Cloudflare voyait l'adresse IPv6 de l'iPhone). Adresse locale (ULA) qui ne
     /// mène nulle part : l'IPv6 entre dans le tunnel, et le hub, qui ne la relaie pas, la jette.
     public static let ipv6Placeholder = "fd4e:4856:6f79:6167::a"

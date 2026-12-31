@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests du masquage des interfaces qui ne sont pas des candidates (lignes fantômes vues le 30/11 :
+// Tests du masquage des interfaces qui ne sont pas des candidates (lignes fantômes vues :
 // `en7` inactive en tête de liste, `nan0`, `anri0`).
 
 import Testing
@@ -12,7 +12,7 @@ import Testing
 }
 
 @Test func phantomInterfaceWithoutServiceIsHidden() {
-    // L'`en7` du 30/11 : inactive, sans nom de service dans SystemConfiguration.
+    // L'`en7` : inactive, sans nom de service dans SystemConfiguration.
     #expect(InterfaceVisibility.isHidden(bsdName: "en7", hasServiceName: false, isUsable: false))
 }
 

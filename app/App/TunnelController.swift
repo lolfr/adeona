@@ -13,7 +13,7 @@ final class TunnelController {
     private(set) var lastStatus: TunnelStatus?
     private(set) var lastError: String?
 
-    // Bascule gardée en cours, pour l'interface (consigne du 30/11, §3) : étape, cible, dernier résultat.
+    // Bascule gardée en cours, pour l'interface (consigne, §3) : étape, cible, dernier résultat.
     private(set) var switchPhase: SwitchPhase?
     private(set) var switchTarget: UInt32?
     private(set) var lastSwitch: SwitchReport?
@@ -213,7 +213,7 @@ final class TunnelController {
         }
     }
 
-    /// Essai de faisabilité de la surveillance app fermée (cadrage du 06/12, X1) : demande à
+    /// Essai de faisabilité de la surveillance app fermée (cadrage, X1) : demande à
     /// l'extension ce qu'elle voit et peut sonder de l'intérieur, et l'écrit au journal. Lecture
     /// seule : rien ne change dans le tunnel.
     func probeExtension() async {
@@ -264,7 +264,7 @@ final class TunnelController {
         }
     }
 
-    // MARK: - Mode Voyage (cadrage du 10/12)
+    // MARK: - Mode Voyage (cadrage)
 
     /// Le mode est demandé (interrupteur du menu), mémorisé d'un lancement à l'autre. L'app le
     /// réapplique tant qu'il est demandé ; l'extension le suspend seule sur le réseau de la maison.

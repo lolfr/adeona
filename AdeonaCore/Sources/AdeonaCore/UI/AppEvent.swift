@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — événements typés (consigne d'interface du 30/11, §3, §6.2, étape 4).
+// Adeona — événements typés (consigne d'interface, §3, §6.2, étape 4).
 // Le journal texte du spike ne suffit pas à l'Aperçu, au Journal filtrable ni, plus tard, à la frise
 // des statistiques : chaque fait marquant devient une valeur (type, gravité, texte), conservée.
 // La gravité se lit au GLYPHE d'abord (◉ ◎ ✕), la couleur vient en second (§7).
@@ -68,8 +68,8 @@ public struct AppEvent: Sendable, Equatable, Codable, Identifiable {
     public var kind: Kind
     public var severity: Severity
     public var text: String
-    /// Ce que l'événement EST, pour les statistiques (croquis du 06/12, E1) : la frise et la table
-    /// ne relisent pas le texte, qui peut être reformulé. Absent des événements d'avant le 06/12.
+    /// Ce que l'événement EST, pour les statistiques (croquis, E1) : la frise et la table
+    /// ne relisent pas le texte, qui peut être reformulé. Absent des événements plus anciens.
     public var detail: Detail?
 
     public struct Detail: Sendable, Equatable, Codable {
@@ -160,7 +160,7 @@ public struct AppEvent: Sendable, Equatable, Codable, Identifiable {
         case .degraded(let reason):
             return AppEvent(date: date, kind: .outage, severity: .bad, text: tr("Tunnel dégradé · \(reason)"))
         case .recovered(let how, let interface):
-            // Après un repli, le nom du lien et non son numéro (défaut D5 du 08/12).
+            // Après un repli, le nom du lien et non son numéro (défaut D5).
             let cause = interface.map { tr("repli sur \(interfaceName($0) ?? tr("l'interface \($0)"))") } ?? how
             return AppEvent(date: date, kind: .outage, severity: .good, text: tr("Tunnel rétabli · \(cause)"))
         case .carrierLost(let interface):

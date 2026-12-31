@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — textes et règles du confirmateur « Trafic direct » (consigne d'interface du 30/11,
-// §5.7 ; cadrage du 01/12, lot 3).
+// Adeona — textes et règles du confirmateur « Trafic direct » (consigne d'interface,
+// §5.7 ; cadrage, lot 3).
 // Le confirmateur nomme les deux régimes et leurs conséquences. Fonctions pures, testées.
 //
-// 🚨 Corrigé le 30/11 au soir : changer l'ordre des services NE COUPE PAS les sessions ouvertes tant
+// 🚨 Corrigé : changer l'ordre des services NE COUPE PAS les sessions ouvertes tant
 // que l'ancien lien reste branché. Mesuré : trafic direct revenu sur le Wi-Fi, 6 connexions IPv6
 // encore établies depuis l'adresse de l'iPhone, et Safari qui affichait toujours l'adresse de l'opérateur mobile.
 // Seules les NOUVELLES connexions suivent la nouvelle interface. Les textes disent donc cela, et non
@@ -60,7 +60,7 @@ public enum DirectText {
 
     // MARK: - Avertissements
 
-    /// Ce qui se passe vraiment (mesuré le 30/11) : les nouvelles connexions suivent, les anciennes restent.
+    /// Ce qui se passe vraiment (mesuré) : les nouvelles connexions suivent, les anciennes restent.
     public static func baseWarning(from current: InterfaceInfo?, to target: InterfaceInfo) -> String {
         let origin = current?.displayName ?? tr("l'ancien lien")
         return tr("Les nouvelles connexions passeront par \(target.displayName). Celles déjà ouvertes restent sur \(origin) tant qu'il est branché : un téléchargement en cours y continue. macOS demande ton autorisation la première fois.")

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests de la page Statistiques, lot 2 (croquis du 06/12) : frise, courbes, marques, table et
+// Tests de la page Statistiques, lot 2 (croquis) : frise, courbes, marques, table et
 // lecture du dépôt. Aucune vue : des valeurs.
 
 import Foundation
@@ -99,7 +99,7 @@ private func sample(_ service: String, _ seconds: TimeInterval, kind: InterfaceK
         event(60, .init(.switched, from: "Wi-Fi", to: "iPhone USB")),
         event(120, .init(.switchFailed, to: "Wi-Fi")),
         event(180, .init(.rebound)),
-        event(240, nil),                                             // événement d'avant le 06/12
+        event(240, nil),                                             // événement ancien, sans type
         event(300, .init(.switched, to: "Service inconnu")),
         event(360, .init(.routeHub)),
         event(9000, .init(.switched, to: "Wi-Fi")),                  // hors période
@@ -236,10 +236,10 @@ private func sample(_ service: String, _ seconds: TimeInterval, kind: InterfaceK
     #expect(after.table == week.table && after.spans == week.spans && after.tunnel == week.tunnel)
 }
 
-// MARK: - Échelle du RTT (défaut D6 du 08/12)
+// MARK: - Échelle du RTT (défaut D6)
 
 @Test func aLonePeakDoesNotSetTheScale() {
-    // La capture du 08/12 : une heure entre 17 et 50 ms, un point à 950 ms.
+    // La capture : une heure entre 17 et 50 ms, un point à 950 ms.
     let calm = (0..<60).map { 17 + Double($0 % 34) }
     let ceiling = StatsPage.rttCeiling(calm + [950])
     #expect(ceiling != nil)

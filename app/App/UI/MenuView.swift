@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — menu de la barre des menus (consigne du 30/11, §5 ; refonte du 12/12).
+// Adeona — menu de la barre des menus (consigne, §5 ; refonte).
 // Ce qui se décide dans l'instant : le tunnel, le mode Voyage, la connexion, le comportement en
 // cas de panne. Présentation d'un menu macOS : en-tête d'état, sections séparées, raccourcis en
 // fin de ligne. La ligne « Trafic direct » et son confirmateur (§5.7) sont dans DirectConfirmView.swift.

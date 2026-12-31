@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — bascule gardée du TRAFIC DIRECT (CDC §7, §7.1 ; cadrage
-// du 01/12, lot 2).
+// lot 2).
 //
 // Le trafic direct (tout ce qui ne passe pas par le tunnel) suit l'interface principale de macOS,
 // c'est-à-dire le premier service utilisable de l'ordre des services. Le déplacer change l'adresse
 // source des NOUVELLES connexions ; celles déjà ouvertes restent sur l'ancien lien tant qu'il est
-// branché (mesuré le 30/11 — ce n'est pas la « coupure » qu'annonçait le CDC). Ce geste ne part
-// jamais seul (décision du 30/11), et il est gardé comme la bascule du tunnel.
+// branché (mesuré — ce n'est pas la « coupure » qu'annonçait le CDC). Ce geste ne part
+// jamais seul, et il est gardé comme la bascule du tunnel.
 //
 //   1. pré-vol       résolution + TCP vers des cibles publiques, PAR l'interface visée ;
 //   2. tunnel        d'abord, si demandé (bascule gardée existante, sans coupure) ;
@@ -15,7 +15,7 @@
 //                    par la route ordinaire ;
 //   5. retour        sinon : ordre précédent, et tunnel sur son interface d'avant s'il avait bougé.
 //
-// Mesuré au spike du 30/11 : l'interface principale suit en 0,1 à 0,2 s ; le tunnel n'est pas
+// Mesuré au spike : l'interface principale suit en 0,1 à 0,2 s ; le tunnel n'est pas
 // touché ; l'écriture de l'ordre peut prendre plusieurs secondes (elle n'est pas comptée dans le
 // budget de vérification).
 
@@ -61,7 +61,7 @@ public struct DirectConfig: Sendable, Equatable {
     public var verifyBudget: Duration
     public var verifyPoll: Duration
 
-    /// Valeurs tranchées le 01/12 (T3) : deux cibles, une réponse suffit.
+    /// Valeurs tranchées (T3) : deux cibles, une réponse suffit.
     public static let standard = DirectConfig(
         targets: [PublicTarget(host: "one.one.one.one", port: 443), PublicTarget(host: "www.apple.com", port: 443)],
         probeTimeout: .seconds(4),

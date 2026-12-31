@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — spike « ordre des services » dans le banc d'essai (cadrage trafic direct du 01/12,
+// Adeona — spike « ordre des services » dans le banc d'essai (cadrage trafic direct,
 // lot 1). Met un service réseau en tête de l'ordre de macOS, mesure ce qui se passe, et permet de
 // revenir à l'ordre de départ. AUCUNE garde ici (ni pré-vol ni vérification) : c'est le geste brut,
 // pour savoir quoi construire. Les mesures vont dans `direct-<horodatage>.csv`.

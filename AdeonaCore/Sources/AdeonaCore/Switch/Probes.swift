@@ -46,7 +46,7 @@ public enum VerifyResult: Sendable, Equatable {
     /// Rien n'est revenu par le tunnel dans le budget.
     case noReply
     /// Du trafic est revenu, mais rien n'est sorti par l'interface visée : le tunnel est resté
-    /// ailleurs (cas vécu le 30/11 : épinglage accepté sans effet).
+    /// ailleurs (cas vécu : épinglage accepté sans effet).
     case wrongInterface
 }
 

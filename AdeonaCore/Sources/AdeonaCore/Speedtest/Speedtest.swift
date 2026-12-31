@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — test de débit (F6), lot 1 : Internet public par Cloudflare (cadrage
-// du 12/12, recommandations D-T1 à D-T7).
+// recommandations D-T1 à D-T7).
 //
 // Ce fichier porte ce qui se teste sans réseau : le plan d'un test (durée, flux, plafond), le
 // calcul du débit à partir des octets comptés, le résultat et son texte. L'exécution (connexions
@@ -69,7 +69,7 @@ public struct SpeedtestPlan: Sendable, Equatable {
     /// Lien ordinaire : 8 s par sens, 4 flux, 400 Mo au plus par sens (≈ 400 Mbit/s soutenus).
     public static let standard = SpeedtestPlan(duration: 8, warmup: 1, flows: 4, capBytes: 400_000_000, requestBytes: 50_000_000)
     /// Lien au forfait (iPhone, routeur mobile) : confirmation demandée, 200 Mo au plus par sens.
-    /// D'abord 25 Mo (12/12) : en 5G à 89 Mbit/s, le plafond tombait en 2 s et la descente ne se
+    /// D'abord 25 Mo : en 5G à 89 Mbit/s, le plafond tombait en 2 s et la descente ne se
     /// mesurait que sur une seconde. Relevé le jour même (forfait de 250 Go par mois, test manuel) :
     /// 400 Mo au plus par test, soit 0,16 % du forfait, et 8 s pleines jusqu'à ~200 Mbit/s.
     public static let metered = SpeedtestPlan(duration: 8, warmup: 1, flows: 4, capBytes: 200_000_000, requestBytes: 25_000_000)

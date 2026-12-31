@@ -4,9 +4,9 @@
 // L'extension n'a aucune logique de décision (CDC §6.3) : elle monte le tunnel
 // WireGuard décrit par la configuration enregistrée, épingle ses sockets UDP sur
 // l'interface que l'app lui désigne, et rapporte son état.
-// Deux amendements à ce principe : la reconnaissance de la maison (`HomeWatcher`, §7.4) et, depuis le
-// 08/12, le relais de la surveillance quand l'app se tait (`RelayWatcher`, cadrage du 06/12).
-// Depuis le 10/12, le mode Voyage (« tout par le tunnel », cadrage du 10/12) : l'app décide quand,
+// Deux amendements à ce principe : la reconnaissance de la maison (`HomeWatcher`, §7.4) et, depuis
+// le relais de la surveillance quand l'app se tait (`RelayWatcher`, cadrage).
+// Le mode Voyage (« tout par le tunnel », cadrage) : l'app décide quand,
 // l'extension l'applique, et le suspend d'elle-même quand la maison est prouvée (T2).
 
 import Foundation
@@ -337,7 +337,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     /// wireguard-go, ses pairs, ses AllowedIPs et l'épinglage ne sont pas touchés (contrairement à
     /// adapter.update, qui renvoie toute la config avec replace_peers). Sur macOS, un changement de
     /// chemin ne réapplique pas les réglages (WireGuardAdapter ne fait que wgBumpSockets) : une route
-    /// retirée le reste pendant les bascules (mesuré le 30/11).
+    /// retirée le reste pendant les bascules (mesuré).
     /// `cover` : split retiré EN MODE AUTOMATIQUE (maison reconnue) — la route de couverture
     /// `[Home] Route` du profil remplace alors les préfixes du split (seconde de fuite, §7.5).
     private func applySplit(_ enabled: Bool, cover: Bool = false, reason: String, completion: @escaping (_ error: String?, _ routes: [String]) -> Void) {
@@ -387,7 +387,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }
 
-    // MARK: - Mode Voyage (cadrage du 10/12)
+    // MARK: - Mode Voyage (cadrage)
 
     /// Allume ou éteint le mode : AllowedIPs du pair élargies à tout (`adapter.update`, qui réécrit au
     /// passage les réglages réseau à sa façon), puis épinglage et réglages réseau de Adeona
@@ -503,8 +503,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
     /// La configuration telle que WireGuardKit la reçoit : SANS DNS. WireGuardKit pose ses propres
     /// réglages réseau au démarrage et à chaque `update` (allumage ou extinction du mode Voyage), DNS
-    /// de la configuration compris ; nos réglages, posés juste après, ne les effaçaient pas. Le 11/12
-    /// à 09:03, mode Voyage suspendu à la maison : `DNS = 1.1.1.1` réimposé par le tunnel, et plus aucune
+    /// de la configuration compris ; nos réglages, posés juste après, ne les effaçaient pas. Vu
+    /// en service, mode Voyage suspendu à la maison : `DNS = 1.1.1.1` réimposé par le tunnel, et plus aucune
     /// page ne se chargeait sur le Mac, app quittée comprise. Le DNS est décidé par
     /// `TunnelNetworkSettings.build` seul, qui garde la configuration complète.
     static func withoutDNS(_ configuration: TunnelConfiguration) -> TunnelConfiguration {
@@ -670,7 +670,7 @@ enum TunnelNetworkSettings {
         }
 
         // DNS. Mode Voyage : les résolveurs du mode, joints par le tunnel. Sinon, seulement les
-        // résolveurs de la configuration que le tunnel sait JOINDRE. Le 11/12, `DNS = 1.1.1.1` de la
+        // résolveurs de la configuration que le tunnel sait JOINDRE. `DNS = 1.1.1.1` de la
         // configuration était imposé au système alors qu'aucune route du split n'y menait :
         // mDNSResponder envoyait ses requêtes dans utun, wireguard-go les jetait (aucun pair pour
         // 1.1.1.1), et sur l'iPhone, sans repli sur le Wi-Fi, plus aucun nom ne se résolvait.
@@ -701,7 +701,7 @@ enum TunnelNetworkSettings {
         var v6List = v6Addresses.map { "\($0.address)" }
         var v6Lengths = v6Addresses.map { NSNumber(value: min(120, $0.networkPrefixLength)) }
         // Mode Voyage sans adresse IPv6 dans la configuration : sans adresse, macOS ignore les routes
-        // IPv6 du tunnel et l'IPv6 sort en direct (11/12). Voir `Voyage.ipv6Placeholder`.
+        // IPv6 du tunnel et l'IPv6 sort en direct. Voir `Voyage.ipv6Placeholder`.
         if voyage && v6List.isEmpty {
             v6List = [Voyage.ipv6Placeholder]
             v6Lengths = [NSNumber(value: 120)]

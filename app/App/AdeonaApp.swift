@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — l'app : un agent de barre des menus, trois scènes (consigne du 30/11, §2).
+// Adeona — l'app : un agent de barre des menus, trois scènes (consigne, §2).
 //   · icône et menu     MenuBarExtra            ce qui se décide dans l'instant
 //   · fenêtre           Window « Adeona »    aperçu, connexions, tunnel, statistiques, journal
 //   · réglages          Settings (⌘,)           six onglets
@@ -30,7 +30,7 @@ struct AdeonaApp: App {
         }
         .defaultSize(width: 1080, height: 720)
 
-        // Réglages (⌘,) : fenêtre standard de macOS à onglets (refonte du 12/12).
+        // Réglages (⌘,) : fenêtre standard de macOS à onglets.
         Settings {
             SettingsView()
                 .modifier(OnlyWhenShown())
@@ -78,7 +78,7 @@ final class Journal {
         persist(line)
     }
 
-    // Le journal est aussi écrit sur disque, un fichier par jour (UTC) : le 30/11, un refus au
+    // Le journal est aussi écrit sur disque, un fichier par jour (UTC) : un refus au
     // pré-vol n'a pas pu être diagnostiqué après coup, le détail n'existant qu'en mémoire.
     // ~/Library/Logs/Adeona/journal-AAAA-MM-JJ.log. Aucun secret n'y entre (la configuration
     // wg-quick n'est jamais journalisée) : interfaces, endpoint, délais, raisons.

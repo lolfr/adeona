@@ -15,7 +15,7 @@ struct DarwinProbesTests {
         #expect(icmpChecksum([8, 0, 0, 0, 0, 1, 0, 1]) == 0xF7FD)
     }
 
-    /// Terrain du 02/12 : une adresse écrite en chiffres garde sa famille, quoi que le réseau de
+    /// Terrain : une adresse écrite en chiffres garde sa famille, quoi que le réseau de
     /// l'interface principale ferait dire à getaddrinfo (synthèse IPv6 sur un réseau NAT64).
     @Test func literalAddressKeepsItsFamily() {
         let v4 = SocketAddress(host: "198.51.100.1", port: 51820)
@@ -71,10 +71,10 @@ struct DarwinProbesTests {
 @MainActor
 struct DarwinInterfaceCountersTests {
     /// Ce que la vérification lit en vrai : un datagramme UDP (WireGuard) fait avancer le compteur
-    /// de sortie de son interface, sans délai (mesuré le 30/11 sur en0 et lo0). Un écho ICMP vers
+    /// de sortie de son interface, sans délai (mesuré sur en0 et lo0). Un écho ICMP vers
     /// 127.0.0.1, lui, n'est pas compté sur lo0 : le test n'en dépend pas.
     /// Sauté sur les Mac virtuels de GitHub : leur lo0 ne compte pas ce qu'il émet (compteur resté à
-    /// 0 pendant 10 s, CI du 16/12). Il tourne sur toute machine réelle.
+    /// 0 pendant 10 s en CI). Il tourne sur toute machine réelle.
     @Test(.disabled(if: ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true",
                     "Mac virtuel de GitHub : lo0 ne compte pas ses octets"))
     func loopbackCounterCountsUdpDatagram() async {
@@ -87,7 +87,7 @@ struct DarwinInterfaceCountersTests {
         let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
         defer { close(fd) }
         // Socket liée à l'interface, comme celles de WireGuard une fois épinglées. Sans liaison,
-        // le trafic local vers 127.0.0.1 n'est pas compté sur lo0 (constaté le 30/11).
+        // le trafic local vers 127.0.0.1 n'est pas compté sur lo0 (constaté).
         #expect(bindSocket(fd, family: AF_INET, toInterface: lo0) == 0)
         var sin = sockaddr_in()
         sin.sin_family = sa_family_t(AF_INET)
@@ -100,8 +100,8 @@ struct DarwinInterfaceCountersTests {
             }
         }
         #expect(sent == payload.count)
-        // lo0 ne met pas toujours son compteur à jour à la lecture immédiate (test instable le 30/11,
-        // alors qu'en0 l'est sans délai) : relire jusqu'à 3 s (500 ms ne suffisaient pas : 3 échecs sur une dizaine de passes le 30/11 et le 01/12).
+        // lo0 ne met pas toujours son compteur à jour à la lecture immédiate (test instable,
+        // alors qu'en0 l'est sans délai) : relire jusqu'à 3 s (500 ms ne suffisaient pas : 3 échecs sur une dizaine de passes).
         var delta: UInt64 = 0
         for _ in 0..<300 {
             let after = await counters.outputBytes(interfaceIndex: lo0) ?? 0

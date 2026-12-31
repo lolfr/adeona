@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests des événements typés et de leur export (consigne d'interface du 30/11, étape 4).
+// Tests des événements typés et de leur export (consigne d'interface, étape 4).
 
 import Foundation
 import Testing
@@ -51,7 +51,7 @@ private func names(_ index: UInt32) -> String? { [5: "Wi-Fi", 22: "Ethernet"][in
     #expect(AppEvent.monitored(.degraded(reason: "relance sans effet"), interfaceName: names, at: noon)?.severity == .bad)
     #expect(AppEvent.monitored(.recovered(by: "sonde"), interfaceName: names, at: noon)?.severity == .good)
     #expect(AppEvent.monitored(.recovered(by: "sonde"), interfaceName: names, at: noon)?.text == "Tunnel rétabli · sonde")
-    // D5 du 08/12 : après un repli, le nom du lien, pas son numéro.
+    // D5 : après un repli, le nom du lien, pas son numéro.
     #expect(AppEvent.monitored(.recovered(by: "bascule vers l'interface 22", interface: 22), interfaceName: names, at: noon)?.text
             == "Tunnel rétabli · repli sur Ethernet")
     #expect(AppEvent.monitored(.recovered(by: "bascule vers l'interface 99", interface: 99), interfaceName: names, at: noon)?.text

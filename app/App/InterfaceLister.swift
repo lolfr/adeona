@@ -38,7 +38,7 @@ final class InterfaceLister {
     /// Réseaux déclarés mobiles (réglage) : une interface filaire qui y a une adresse est classée
     /// « routeur mobile » et non « Ethernet ». Tenu à jour par `AppModel` depuis les préférences.
     var mobileSubnets = MobileSubnets.standard
-    /// macOS dit le Wi-Fi courant « coûteux » : c'est le partage d'un iPhone (D3 du 08/12). Relu à
+    /// macOS dit le Wi-Fi courant « coûteux » : c'est le partage d'un iPhone (D3). Relu à
     /// chaque rafraîchissement, et observé : l'icône et le menu suivent le changement.
     private(set) var wifiIsExpensive = false
 

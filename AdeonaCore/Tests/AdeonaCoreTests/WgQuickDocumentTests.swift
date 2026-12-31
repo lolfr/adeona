@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Tests de la configuration wg-quick éditable sans perte et du formulaire des réglages
-// (consigne d'interface du 30/11, §6.4, étape 3). Les clés sont des vecteurs publics (RFC 7748).
+// (consigne d'interface, §6.4, étape 3). Les clés sont des vecteurs publics (RFC 7748).
 
 import Foundation
 import Testing

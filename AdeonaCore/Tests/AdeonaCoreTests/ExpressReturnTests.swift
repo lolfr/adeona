@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Retour express (cadrage du 12/12) : quand mesurer en rafale.
+// Retour express (cadrage) : quand mesurer en rafale.
 
 import Foundation
 import Testing
@@ -46,7 +46,7 @@ struct ExpressReturnTests {
         #expect(ExpressReturn.candidate(appeared: [noAddress], carrier: iphone, order: .standard, mode: .follow) == nil)
     }
 
-    /// Demande du 14/12 : le partage Wi-Fi de l'iPhone s'affiche « Wi-Fi iPhone », reste un Wi-Fi.
+    /// Demande : le partage Wi-Fi de l'iPhone s'affiche « Wi-Fi iPhone », reste un Wi-Fi.
     @Test func theSharedWifiIsNamedForWhatItIs() {
         let named = sharedWifi.namedForWhatItIs
         #expect(named.displayName == "Wi-Fi iPhone")
@@ -56,7 +56,7 @@ struct ExpressReturnTests {
         #expect(iphone.namedForWhatItIs.displayName == "iPhone USB")
     }
 
-    /// Essai du 12/12 : une coupure entre deux tours ne doit pas laisser de tours d'avant.
+    /// Essai : une coupure entre deux tours ne doit pas laisser de tours d'avant.
     @Test func aVanishedInterfaceStartsAgainFromZero() {
         var board = Scoreboard()
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)

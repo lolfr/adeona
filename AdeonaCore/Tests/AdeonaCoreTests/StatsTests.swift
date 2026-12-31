@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests des statistiques, lot 1 (cadrage du 06/12) : échantillons, agrégats horaires, dépôt SQLite
+// Tests des statistiques, lot 1 (cadrage) : échantillons, agrégats horaires, dépôt SQLite
 // en mémoire, rétention, élagage des événements.
 
 import Foundation

@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Met à jour les catalogues de textes (.xcstrings) d'après le code : ajoute les textes nouveaux,
-# marque ceux qui ont disparu (« stale »), garde les traductions. Cadrage du 14/12, I1.
+# marque ceux qui ont disparu (« stale »), garde les traductions. Cadrage, I1.
 #
 # Usage : scripts/sync-strings.sh [dossier de build]
 # Compile l'app (sans signer) dans un dossier temporaire, puis passe les relevés de textes du

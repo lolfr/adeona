@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — statistiques, lot 1 : l'enregistrement (CDC F4 et §10, cadrage
-// du 06/12). Le modèle, les agrégats et le dépôt SQLite
+// Adeona — statistiques, lot 1 : l'enregistrement (CDC F4 et §10, cadrage).
+// Le modèle, les agrégats et le dépôt SQLite
 // vivent dans AdeonaCore (`StatsStore`, testés) ; ce fichier choisit l'emplacement du dépôt,
 // y écrit un tour toutes les 30 s et l'entretient une fois par heure.
 //

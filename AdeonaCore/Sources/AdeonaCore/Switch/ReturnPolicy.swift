@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — retour automatique du tunnel vers l'interface préférée (mode Suivi).
-// Cadrage du 02/12, lot 2a.
+// Cadrage, lot 2a.
 //
-// Né de l'essai de terrain du 02/12 : Wi-Fi coupé, repli sur l'iPhone ; Wi-Fi rallumé, le tunnel
+// Né de l'essai de terrain : Wi-Fi coupé, repli sur l'iPhone ; Wi-Fi rallumé, le tunnel
 // restait sur le forfait jusqu'à un clic. Règle : quand une interface MIEUX CLASSÉE dans l'ordre
 // de repli que celle qui porte le tunnel est redevenue fiable, le tunnel y retourne.
 //
@@ -96,12 +96,12 @@ public struct ReturnPolicy: Sendable, Equatable {
         }?.index
     }
 
-    /// Retour attendu, pour l'annoncer (notifications, cadrage du 12/12, T3) : l'interface mieux
+    /// Retour attendu, pour l'annoncer (notifications, cadrage, T3) : l'interface mieux
     /// classée qui est là, et le délai estimé avant que `target` la choisisse — les tours propres
     /// qui manquent, ou l'attente imposée après un retour raté. `nil` : suspendu, ou rien de mieux
     /// classé n'est utilisable. Estimation seulement : une perte remet le compte à zéro.
     /// `nextRoundIn` : délai avant le prochain tour de mesure, s'il est connu. Sans lui, chaque
-    /// tour manquant compte pour un tour plein — essai du 12/12 : 40 s annoncées (« 1 min »), le
+    /// tour manquant compte pour un tour plein — essai : 40 s annoncées (« 1 min »), le
     /// tour suivant tombait 9 s plus tard et le retour est venu en 20 s.
     /// `expressRounds` : tours que le retour express mesure en rafale (5 s d'écart) avant le
     /// rythme normal. Essai : la notification annonçait « 3 min » (6 tours à 30 s) quand

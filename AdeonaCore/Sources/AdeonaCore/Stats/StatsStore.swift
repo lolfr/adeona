@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — statistiques, lot 1 : le dépôt local (CDC §10, cadrage du 06/12, T1).
+// Adeona — statistiques, lot 1 : le dépôt local (CDC §10, cadrage, T1).
 // SQLite du système, sans bibliothèque tierce. Quatre tables : les échantillons de 30 s des
 // interfaces et du tunnel, et leurs agrégats par heure. Heures en secondes UTC depuis 1970.
-// Schéma 2 (12/12, test de débit F6) : une cinquième table, `speedtest`, un test par ligne, gardé
+// Schéma 2 (test de débit F6) : une cinquième table, `speedtest`, un test par ligne, gardé
 // aussi longtemps que les événements. Le passage de 1 à 2 n'ajoute qu'une table.
 //
 // Le dépôt est autoritaire pour ce qui concerne le Mac, mais l'app doit marcher sans lui : celui

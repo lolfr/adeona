@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — localisation de panne (F8), lot 3 : le canal MQTT vers les sondes. Cadrage
-// du 08/12 (V2, et §7 : H1 à H4).
+// (V2, et §7 : H1 à H4).
 //
 // L'app s'abonne en LECTURE SEULE aux sujets des sondes sur leur broker (TLS avec certificat
 // client) : `[Probes]` du profil de site — broker, nom attendu, identité, préfixe des sujets. Sans
@@ -58,7 +58,7 @@ final class ProbeChannel {
 
     // `ServerName` du profil : ce que le certificat du broker atteste, et que macOS exige de trouver
     // dans ses noms ALTERNATIFS (souvent l'adresse du broker, d'où son défaut). Un nom commun seul ne
-    // suffit pas à macOS (essai du 09/12 : TLS -9808).
+    // suffit pas à macOS (essai : TLS -9808).
     static let keepAlive: UInt16 = 60
 
     private(set) var state: State = .off
@@ -282,7 +282,7 @@ final class ProbeChannel {
     // MARK: - Trousseau et autorité
 
     /// L'identité dont le certificat a pour nom commun `name` (`[Probes] Identity`), et aucune autre.
-    /// ⚠️ Essai du 09/12 : une recherche par `kSecAttrLabel` a rendu une AUTRE identité du
+    /// ⚠️ Essai : une recherche par `kSecAttrLabel` a rendu une AUTRE identité du
     /// Trousseau (« pet »), et l'app s'est connectée au broker sous ce nom-là. On liste donc
     /// toutes les identités et on compare le nom commun du certificat, lu sur la pièce.
     private static func loadIdentity(named wanted: String) -> sec_identity_t? {

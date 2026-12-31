@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — sonde du score des interfaces (CDC F1, cadrage du 01/12, lot 1).
+// Adeona — sonde du score des interfaces (CDC F1, cadrage, lot 1).
 // Toutes les 30 s, 3 échos ICMP par interface utilisable vers l'endpoint du hub, PAR cette interface.
 // Le calcul (fenêtre de 10 min, médiane, perte, score) vit dans AdeonaCore (`Scoreboard`, testé) ;
-// ce fichier ne fait que sonder et publier. Le SCORE n'entraîne aucune décision (T5). Depuis le
-// 02/12, la PERTE des derniers tours sert au retour automatique du mode Suivi (`cleanRounds`).
+// ce fichier ne fait que sonder et publier. Le SCORE n'entraîne aucune décision (T5). Depuis
+// La PERTE des derniers tours sert au retour automatique du mode Suivi (`cleanRounds`).
 //
 // Coût : environ 1,5 Mo par jour et par interface. Pas de téléchargement, donc pas de mode éco.
 
@@ -24,7 +24,7 @@ final class InterfaceScorer {
     /// Interfaces utilisables au dernier relevé (`noteInterfaces`).
     @ObservationIgnored private var usableSeen: Set<UInt32> = []
     /// Appelé à la fin de chaque tour, mesures enregistrées : les interfaces vues à ce tour et le
-    /// tour de celles qui ont été sondées. Pour les statistiques (cadrage du 06/12).
+    /// tour de celles qui ont été sondées. Pour les statistiques (cadrage).
     @ObservationIgnored var onRound: (([InterfaceInfo], [UInt32: ProbeRound]) -> Void)?
 
     /// Démarre la boucle. `interfaces` et `host` sont relus à chaque tour : la liste des interfaces
@@ -63,7 +63,7 @@ final class InterfaceScorer {
         return appeared
     }
 
-    /// Retour express (cadrage du 12/12) : `count` tours de mesure d'UNE interface, espacés de
+    /// Retour express (cadrage) : `count` tours de mesure d'UNE interface, espacés de
     /// `spacing` secondes de départ à départ, enregistrés comme les autres. `afterEach` reçoit
     /// « tour sans perte » et dit s'il faut continuer.
     func expressRounds(for index: UInt32, host: String, count: Int, spacing: TimeInterval,

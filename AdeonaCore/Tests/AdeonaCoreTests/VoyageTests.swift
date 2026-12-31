@@ -35,7 +35,7 @@ private func covered(_ address: String, by prefixes: [String]) -> Bool {
 @Test func voyageRoutesAreFewAndDisjoint() {
     let routes = Voyage.routesIPv4.compactMap { Voyage.Prefix($0) }
     #expect(routes.count == Voyage.routesIPv4.count)
-    // 51 préfixes IPv4 (même compte que le module ipaddress de Python, 10/12) ; IPv6 : 2000::/3 seul.
+    // 51 préfixes IPv4 (même compte que le module ipaddress de Python) ; IPv6 : 2000::/3 seul.
     #expect(routes.count == 51)
     #expect(Voyage.routesIPv6 == ["2000::/3"])
     for (i, a) in routes.enumerated() {
@@ -49,7 +49,7 @@ private func covered(_ address: String, by prefixes: [String]) -> Bool {
     #expect(!covered("fd7a:115c:a1e0::9f2b:c372", by: routes))
     #expect(!covered("fe80::1", by: routes))
     #expect(!covered("ff02::1", by: routes))
-    // Préfixe NAT64 (CLAT d'un iPhone sur réseau mobile, 11/12) : jamais dans le tunnel, sinon boucle.
+    // Préfixe NAT64 (CLAT d'un iPhone sur réseau mobile) : jamais dans le tunnel, sinon boucle.
     #expect(!covered("64:ff9b::b3ed:60ca", by: routes))
     #expect(!covered("64:ff9b:1::1", by: routes))
     #expect(Voyage.routesIPv6.allSatisfy { Voyage.Prefix($0) != nil })

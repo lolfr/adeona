@@ -92,7 +92,7 @@ private func recognized() -> HomeDetector {
     #expect(reason.contains("certificat refusé"))
 }
 
-/// 02/12 : Mac occupé à compiler, la preuve dépasse 2 s ; elle est retentée avant de rétablir le hub.
+/// Mac occupé à compiler, la preuve dépasse 2 s ; elle est retentée avant de rétablir le hub.
 @Test func oneTimeoutIsRetriedBeforeRestoring() {
     var detector = recognized()
     _ = detector.tick(now: at(60.3))

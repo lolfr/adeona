@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Langue des textes (cadrage du 14/12, I1-I9) : le français hors d'une app, la langue d'une tâche
+// Langue des textes (cadrage, I1-I9) : le français hors d'une app, la langue d'une tâche
 // fixée pour elle seule, et un catalogue dont les traductions gardent leurs valeurs insérées.
 
 import Foundation

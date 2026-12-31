@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — fenêtre Réglages (⌘,), refonte du 12/12 : la scène `Settings` standard de macOS,
+// Adeona — fenêtre Réglages (⌘,), refonte : la scène `Settings` standard de macOS,
 // sept onglets à icônes dans la barre d'outils (Général, Tunnel, Profil, Maison, Surveillance, Barre
-// des menus, Avancé), un formulaire groupé par onglet. Profil (15/12) : l'état du fichier
+// des menus, Avancé), un formulaire groupé par onglet. Profil : l'état du fichier
 // `profile.conf`, qui porte les valeurs de l'installation (il s'édite dans le fichier, pas ici).
-// Règle de la consigne du 30/11 : un réglage que le moteur ne prend pas encore en paramètre reste
+// Règle de la consigne : un réglage que le moteur ne prend pas encore en paramètre reste
 // en LECTURE SEULE. C'est le cas de la détection de la maison et des délais de la surveillance.
 
 import AdeonaCore
@@ -167,7 +167,7 @@ private struct HomeSection: View {
 // MARK: - Profil
 
 /// L'état du profil de site : le fichier, ses trois sections, ses défauts. Lecture seule : une
-/// valeur ne vit qu'à un endroit, le fichier (décision P3 du 14/12).
+/// valeur ne vit qu'à un endroit, le fichier (décision P3).
 private struct ProfileSection: View {
     @State private var openFailure: String?
 

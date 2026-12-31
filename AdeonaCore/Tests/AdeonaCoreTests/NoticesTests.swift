@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Notifications (cadrage du 12/12) : textes et garde-fou contre le bruit.
+// Notifications (cadrage) : textes et garde-fou contre le bruit.
 
 import Foundation
 import Testing
@@ -113,7 +113,7 @@ private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
     #expect(gate.submit(NoticeText.tunnelBack(viaName: "Wi-Fi"), now: t0.addingTimeInterval(40)) != nil)
 }
 
-/// Demande du 14/12 : 2 s sans tunnel en changeant de réseau ne font aucune notification.
+/// Demande : 2 s sans tunnel en changeant de réseau ne font aucune notification.
 @Test func aShortOutageIsNeverAnnounced() {
     var gate = NoticeGate()
     #expect(gate.submit(NoticeText.tunnelDown(), now: t0) == nil)
@@ -142,7 +142,7 @@ private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
     #expect(gate.submit(NoticeText.returned(targetName: "Wi-Fi"), now: t0.addingTimeInterval(60)) != nil)
 }
 
-/// Demande du 12/12 : une Concentration qui autorise les notifications urgentes laisse passer ce
+/// Demande : une Concentration qui autorise les notifications urgentes laisse passer ce
 /// qui demande d'agir maintenant, et seulement ça.
 @Test func onlyWhatNeedsActionNowIsUrgent() {
     #expect(NoticeText.fallback(carrierName: "USB iPhone", metered: true, preferredName: nil, estimate: nil).urgent)
@@ -164,7 +164,7 @@ private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
     #expect(second?.urgent == true)
 }
 
-// MARK: - Entre deux connexions au forfait (essai du 15/12 : routeur → partage de l'iPhone)
+// MARK: - Entre deux connexions au forfait (essai : routeur → partage de l'iPhone)
 
 @Test func aMoveBetweenTwoPaidLinksIsNotAReturn() {
     let fallback = NoticeText.fallback(carrierName: "Routeur", metered: true, preferredName: "Wi-Fi iPhone",

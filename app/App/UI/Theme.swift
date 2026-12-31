@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — charte de l'interface, refonte du 12/12 : l'apparence standard de macOS.
+// Adeona — charte de l'interface, refonte : l'apparence standard de macOS.
 //
 // Couleurs et polices du système : l'app suit le mode clair ou sombre, la couleur d'accent et la
-// taille de texte choisies par l'utilisateur. Les noms de la charte du 30/11 restent (les vues les
+// taille de texte choisies par l'utilisateur. Les noms de la charte restent (les vues les
 // emploient) mais pointent vers des couleurs sémantiques d'AppKit. Le monospace ne sert plus
 // qu'aux valeurs techniques (`Theme.mono`) : adresses, clés, noms BSD.
 // Daltonisme (§7) inchangé : la forme ou le mot portent la sévérité, la couleur vient en second.
@@ -33,7 +33,7 @@ enum Theme {
     static let red = Color(nsColor: .systemRed)
     static let accent = Color.accentColor
 
-    // Séries des graphiques (refonte du 12/12) : bleu d'accent, indigo, orange, rose ; la forme du
+    // Séries des graphiques : bleu d'accent, indigo, orange, rose ; la forme du
     // trait les distingue d'abord (§7).
     static let indigo = Color(nsColor: .systemIndigo)
     static let pink = Color(nsColor: .systemPink)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — page Journal de la fenêtre (consigne du 30/11, §6.1 et étape 4) : les événements
+// Adeona — page Journal de la fenêtre (consigne, §6.1 et étape 4) : les événements
 // typés, filtrables, en heure locale, exportables en CSV (horodatage UTC dans le fichier).
-// Refonte du 12/12 : filtres en onglets dans la barre d'outils, recherche, catégories en clair.
+// Refonte : filtres en onglets dans la barre d'outils, recherche, catégories en clair.
 
 import AppKit
 import AdeonaCore

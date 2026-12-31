@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — notifications macOS (cadrage du 12/12,
+// Adeona — notifications macOS (cadrage,
 // T1-T6). Ce qu'elles disent et quand elles se taisent vit dans AdeonaCore
 // (`NoticeText`, `NoticeGate`, testés) ; ici : l'autorisation, l'envoi, le bouton.
 //
@@ -72,8 +72,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     func isOpen(_ subject: Notice.Subject) -> Bool { gate.isOpen(subject) }
 
-    /// Ce que macOS dit des réglages de l'app : autorisée ne veut pas dire affichée (diagnostic du
-    /// 12/12 : deux notifications envoyées sans erreur, aucune bannière).
+    /// Ce que macOS dit des réglages de l'app : autorisée ne veut pas dire affichée (diagnostic
+    /// Deux notifications envoyées sans erreur, aucune bannière).
     func logSettings() async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         func on(_ value: UNNotificationSetting) -> String {
@@ -142,9 +142,9 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
                     self?.journal?.log("notification non envoyée : \(error.localizedDescription)")
                     return
                 }
-                // Diagnostic du 12/12 (envoyées sans erreur, jamais vues) : macOS l'a-t-il gardée ?
+                // Diagnostic (envoyées sans erreur, jamais vues) : macOS l'a-t-il gardée ?
                 // Une seconde d'attente : sondé tout de suite (< 100 ms), une notification urgente
-                // affichée en bannière était dite « ABSENTE » (essai du 12/12, Concentration active).
+                // affichée en bannière était dite « ABSENTE » (essai, Concentration active).
                 try? await Task.sleep(for: .seconds(1))
                 let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
                 let kept = delivered.contains { $0.request.identifier == identifier }

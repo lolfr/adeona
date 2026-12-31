@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — briques partagées par la fenêtre et le menu (refonte du 12/12).
+// Adeona — briques partagées par la fenêtre et le menu.
 
 import AdeonaCore
 import SwiftUI

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — surveillance continue du tunnel (CDC §7.2, cadrage du 30/11, T1-T6) :
+// Adeona — surveillance continue du tunnel (CDC §7.2, cadrage, T1-T6) :
 // un écho par le tunnel toutes les 2 s ; 3 échecs consécutifs = tunnel en panne ; réaction par
 // paliers : relance sur un nouveau port local → bascule gardée (mode Suivi seulement, ordre
 // Ethernet, Wi-Fi, iPhone) → état dégradé, la sonde s'espaçant jusqu'à 60 s.
-// Depuis le 02/12 : si l'interface porteuse a disparu, la relance est sautée (T2) et la réaction
+// Si l'interface porteuse a disparu, la relance est sautée (T2) et la réaction
 // peut partir sans attendre les échos, sur signal de l'app (`carrierLost`, T3). En mode Suivi, un
 // tunnel sain retourne vers une interface mieux classée redevenue fiable (`ReturnPolicy`).
-// Depuis le 08/12 (défaut D1) : l'état dégradé n'est plus une impasse. En mode Suivi, dès qu'une
+// Défaut D1, corrigé : l'état dégradé n'est plus une impasse. En mode Suivi, dès qu'une
 // interface de repli apparaît ou change, la bascule gardée est retentée ; à liste inchangée, elle
 // l'est au rythme lent de la sonde (60 s).
 // Mode Avion coupé puis rallumé, iPhone en USB : l'interface porteuse disparue qui
@@ -24,7 +24,7 @@
 // allumée, seul le lien tombe) ; la règle ne regarde donc que le réseau disponible. Une connexion
 // qui apparaît sans que le tunnel y passe en `networkGrace` s, ou un portail : retour au dégradé.
 //
-// Né du trou noir mesuré le 30/11 : 6 min sans rien recevoir sur le lien mobile, sans aucune
+// Né du trou noir mesuré : 6 min sans rien recevoir sur le lien mobile, sans aucune
 // erreur locale ; le hub n'envoie pas de keepalive, seule une sonde active le voit.
 
 import Foundation
@@ -60,13 +60,13 @@ public enum MonitorEvent: Sendable, Equatable {
     case degraded(reason: String)
     /// Le tunnel répond de nouveau ; `by` dit comment (relance, bascule, sonde). `interface` :
     /// l'interface de repli quand c'est une bascule, pour que le texte montré à l'utilisateur soit
-    /// fabriqué là où son nom est connu (défaut D5 du 08/12 : « bascule vers l'interface 16 »).
+    /// fabriqué là où son nom est connu (défaut D5 : « bascule vers l'interface 16 »).
     case recovered(by: String, interface: UInt32? = nil)
     /// Écho perdu NON compté : une cause connue et passagère l'explique (routes du tunnel changées
     /// à l'instant, CDC §7.4).
     case excused(reason: String)
     /// L'interface qui porte le tunnel n'est plus utilisable (Wi-Fi coupé, câble retiré) : la
-    /// relance sur un nouveau port est sautée, elle ne peut pas aboutir (essai de terrain du 02/12).
+    /// relance sur un nouveau port est sautée, elle ne peut pas aboutir (essai de terrain).
     case carrierLost(interface: UInt32)
     /// Retour automatique tenté vers une interface mieux classée redevenue fiable (mode Suivi).
     case returned(to: UInt32, outcome: SwitchOutcome)
@@ -108,7 +108,7 @@ public protocol TunnelReturning: Sendable {
 @MainActor
 public protocol MissExcusing: Sendable {
     /// Appelé à chaque écho perdu, avant de le compter. Rend la raison de l'ignorer, sinon `nil`.
-    /// Né du banc du 30/11 : réappliquer les réglages réseau du tunnel (retrait ou annonce des
+    /// Né du banc : réappliquer les réglages réseau du tunnel (retrait ou annonce des
     /// routes du split) fait manquer un écho dans la seconde qui suit ; avec le mode automatique,
     /// trois de ces échos d'affilée déclencheraient une relance, voire une bascule, pour rien.
     /// L'excuse doit être bornée dans le temps par celui qui la donne : un tunnel réellement en
@@ -149,7 +149,7 @@ public struct MonitorConfig: Sendable, Equatable {
     /// sondes qui suivent la sonde immédiate (2 s puis 3 s : sondes à 0, 2 et 5 s).
     public var wakeBurst: [Duration]
 
-    /// Valeurs tranchées le 30/11 (T1 : 2 s × 3 ; T5 : 2 s sur toutes les interfaces).
+    /// Valeurs tranchées (T1 : 2 s × 3 ; T5 : 2 s sur toutes les interfaces).
     public static let standard = MonitorConfig(
         interval: .seconds(2),
         failureThreshold: 3,
@@ -180,7 +180,7 @@ public final class TunnelMonitor {
     /// Appelé à chaque événement (journal, CSV, UI).
     public var onEvent: (MonitorEvent) -> Void = { _ in }
     /// Appelé à chaque écho envoyé par le tunnel : son RTT, ou `nil` s'il est perdu. Pour les
-    /// statistiques (cadrage du 06/12) : la mesure brute, qu'elle soit ensuite excusée ou non.
+    /// statistiques (cadrage) : la mesure brute, qu'elle soit ensuite excusée ou non.
     public var onEcho: (Double?) -> Void = { _ in }
     /// Optionnel : peut excuser un écho perdu (voir `MissExcusing`).
     public var excuser: MissExcusing?
@@ -269,7 +269,7 @@ public final class TunnelMonitor {
 
     /// Attend le prochain tour en comptant l'intervalle d'un départ de sonde au suivant. Un écho
     /// perdu consomme son délai d'expiration (1,5 s) : dormir ensuite l'intervalle entier ferait
-    /// des tours de 3,5 s et une détection en 11 s au lieu de 6 (mesuré au banc du 30/11).
+    /// des tours de 3,5 s et une détection en 11 s au lieu de 6 (mesuré au banc).
     /// Un réveil (`interfaceBack`) interrompt ce sommeil.
     public func sleepUntilNextStep(startedAt started: ContinuousClock.Instant) async {
         let remaining = Self.remainingDelay(nextDelay, elapsed: ContinuousClock.now - started)
@@ -367,7 +367,7 @@ public final class TunnelMonitor {
         await react()
     }
 
-    /// À appeler quand la liste des interfaces vient de changer (essai de terrain du 02/12, T3) :
+    /// À appeler quand la liste des interfaces vient de changer (essai de terrain, T3) :
     /// si celle qui porte le tunnel n'est plus utilisable, la réaction part tout de suite, sans
     /// attendre trois échos perdus (6 s). Sans effet si le porteur est toujours là, si le tunnel
     /// n'est pas épinglé, ou si une réaction est déjà en cours ou a déjà échoué.
@@ -430,7 +430,7 @@ public final class TunnelMonitor {
         !isPaused && health != .recovering && health != .degraded
     }
 
-    /// Retour express (cadrage du 12/12) : poser la question du retour tout de suite, sans attendre
+    /// Retour express (cadrage) : poser la question du retour tout de suite, sans attendre
     /// le prochain tour sur cinq. Mêmes règles que le retour ordinaire. Rend l'issue de la bascule,
     /// ou `nil` si aucun retour n'a été tenté (pas de cible fiable, tunnel pas sain, autre mode).
     @discardableResult
@@ -587,8 +587,8 @@ public final class TunnelMonitor {
         }
     }
 
-    /// État dégradé, mode Suivi : retente le repli (défaut D1 du 08/12). Au réveil du Mac au
-    /// Starbucks, ni le Wi-Fi ni l'iPhone n'étaient prêts à l'instant de la panne ; l'iPhone l'est
+    /// État dégradé, mode Suivi : retente le repli (défaut D1). Au réveil du Mac dans un
+    /// café, ni le Wi-Fi ni l'iPhone n'étaient prêts à l'instant de la panne ; l'iPhone l'est
     /// devenu quelques secondes après, et le tunnel est resté 28 s sans lien parce que plus rien ne
     /// regardait les interfaces. Liste de repli changée : tentative tout de suite, et la sonde
     /// repart du délai court.

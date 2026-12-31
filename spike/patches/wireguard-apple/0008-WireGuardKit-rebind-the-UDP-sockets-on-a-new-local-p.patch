@@ -12,7 +12,7 @@ sockets are recreated on a new random local port through the UAPI
 (listen_port=0, then BindUpdate), keeping the interface pin, and a
 keepalive tells the hub the new source address. A plain BindUpdate
 reopens on the same port, which does not clear a stuck carrier NAT
-mapping: on 2026-11-30 a mobile link black-holed the tunnel for six
+mapping: a mobile link black-holed the tunnel for six
 minutes without any local error, and traffic only came back through a
 new external port. Used by the app's continuous monitor (CDC §7.2).
 
@@ -70,7 +70,7 @@ index a4d3e08..2904f11 100644
 +// wgRebind recreates the tunnel's UDP sockets on a new, random local port,
 +// keeping the interface pin (Open re-applies it). A plain BindUpdate reopens
 +// on the same port, which does not clear a stuck carrier NAT mapping: on
-+// 2026-11-30 a mobile link black-holed the tunnel for six minutes without any
++// A mobile link black-holed the tunnel for six minutes without any
 +// local error, and traffic only came back through a new external port. A
 +// keepalive follows so the hub learns the new source address at once.
 +//

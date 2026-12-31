@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — statistiques, lot 2 : ce que la page affiche (consigne §6.3, croquis
-// du 06/12, E1 à E5).
+// E1 à E5).
 //
 // Fonctions pures : du dépôt (échantillons de 30 s, agrégats horaires) et des événements vers les
 // traits de la frise, les courbes de RTT et la table. La vue ne calcule rien.
@@ -159,7 +159,7 @@ public enum StatsPage {
     // MARK: - Échelle du RTT
 
     /// Haut de l'échelle du graphe RTT quand un pic l'écraserait, sinon `nil` (échelle ordinaire).
-    /// Défaut D6 du 08/12 : sur 1 h, un point à 950 ms (changement de réseau) fixait l'échelle à
+    /// Défaut D6 : sur 1 h, un point à 950 ms (changement de réseau) fixait l'échelle à
     /// 1 000 ms et collait à l'axe tout le reste, entre 17 et 50 ms. Règle validée : le 95ᵉ centile
     /// × 1,5 ; ce qui dépasse est dessiné en haut du graphe avec sa valeur, jamais caché.
     /// Moins de 20 valeurs : pas de centile qui ait un sens, échelle ordinaire.
@@ -295,7 +295,7 @@ public enum StatsPage {
 
     /// Marques de la frise, depuis les événements structurés de la période. Une bascule se pose sur
     /// la ligne de son arrivée, une relance sur celle qui portait le tunnel. Un événement sans champ
-    /// structuré (avant le 06/12) ou sans ligne connue ne donne pas de marque.
+    /// structuré (anciens journaux) ou sans ligne connue ne donne pas de marque.
     public static func marks(events: [AppEvent], from: Date, to: Date, spans: [StatsSpan]) -> [StatsMark] {
         let known = Set(spans.map(\.series))
         return events.compactMap { event in

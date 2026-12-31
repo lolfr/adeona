@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — sonde TCP : « ce service accepte-t-il une connexion ? ». Sert au verdict (F8,
-// cadrage du 08/12, V5) pour mesurer un service de la maison comme le fait la sonde du VPS.
+// cadrage, V5) pour mesurer un service de la maison comme le fait la sonde du VPS.
 // Sans privilège ; la table de routage décide du chemin (tunnel, ou LAN quand on est à la maison).
 
 import Darwin

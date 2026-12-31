@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — ordre de repli des interfaces (consigne d'interface du 30/11, §3 et §6.4).
+// Adeona — ordre de repli des interfaces (consigne d'interface, §3 et §6.4).
 // Le même ordre sert au repli de la surveillance (mode Suivi), au menu et à l'icône : il est
 // décrit ici une seule fois, en valeur pure, et se règle dans les préférences.
 
 import Foundation
 
 /// Réseaux déclarés « mobiles » : une interface filaire qui y a une adresse est un routeur 4G/5G
-/// branché en Ethernet, donc un forfait (cadrage du 06/12 sur les liens mobiles).
+/// branché en Ethernet, donc un forfait (cadrage sur les liens mobiles).
 /// macOS ne signale pas ce lien comme coûteux ; on le reconnaît au sous-réseau, pas à la prise :
 /// le même dock branché sur un Ethernet ordinaire reste « Ethernet ».
 public struct MobileSubnets: Sendable, Equatable {
     public var prefixes: [IPPrefix]
 
-    /// Le seul routeur connu au 06/12.
+    /// Le seul routeur connu à ce jour.
     public static let standardText = "192.168.10.0/24"
     public static let standard = MobileSubnets(text: standardText)
     public static let none = MobileSubnets(prefixes: [])
@@ -41,7 +41,7 @@ public struct MobileSubnets: Sendable, Equatable {
 }
 
 /// Famille d'une interface, pour l'ordre de repli. En attendant le score de F1, c'est le seul
-/// critère : Ethernet, Wi-Fi, iPhone, routeur mobile (cadrages du 30/11, T3, et du 06/12).
+/// critère : Ethernet, Wi-Fi, iPhone, routeur mobile (cadrages, T3).
 public enum InterfaceKind: String, Sendable, CaseIterable, Codable {
     case ethernet, wifi, iphone, mobileRouter, other
 
@@ -51,9 +51,9 @@ public enum InterfaceKind: String, Sendable, CaseIterable, Codable {
     /// Une interface qui serait « Ethernet » devient « routeur mobile » si l'une de ses adresses
     /// IPv4 est dans un réseau déclaré mobile.
     /// `wifiIsExpensive` : macOS marque le réseau Wi-Fi courant comme « coûteux ». C'est le partage
-    /// de connexion d'un iPhone rejoint en Wi-Fi, donc un forfait : classé « iPhone » (défaut D3 du
-    /// 08/12 — en route, macOS l'avait rejoint seul et l'app le tenait pour un Wi-Fi ordinaire,
-    /// premier de l'ordre de repli. Mesuré le 08/12 sur ce partage : coûteux = vrai).
+    /// de connexion d'un iPhone rejoint en Wi-Fi, donc un forfait : classé « iPhone » (défaut D3
+    /// En route, macOS l'avait rejoint seul et l'app le tenait pour un Wi-Fi ordinaire,
+    /// premier de l'ordre de repli. Mesuré sur ce partage : coûteux = vrai).
     public static func classify(displayName: String, bsdName: String, ipv4: [String] = [],
                                 mobile: MobileSubnets = .none, wifiIsExpensive: Bool = false) -> InterfaceKind {
         let name = displayName.lowercased()
@@ -94,7 +94,7 @@ public enum InterfaceVisibility {
     /// - préfixe interne suivi de chiffres (`nan0`, `anri0`, `utun8`) : toujours ;
     /// - interface INUTILISABLE que macOS ne connaît pas comme service réseau (`hasServiceName`
     ///   faux : SystemConfiguration ne lui donne pas de nom) : c'est un reliquat, comme l'`en7`
-    ///   inactive vue en tête de liste le 30/11. Une interface sans nom mais utilisable reste
+    ///   inactive vue en tête de liste. Une interface sans nom mais utilisable reste
     ///   visible : mieux vaut un nom brut qu'un lien qui marche et qu'on ne voit pas.
     public static func isHidden(bsdName: String, hasServiceName: Bool, isUsable: Bool) -> Bool {
         let isInternal = internalPrefixes.contains { prefix in
@@ -118,7 +118,7 @@ public struct InterfaceInfo: Sendable, Equatable, Identifiable {
     public var id: UInt32 { index }
     /// Le Wi-Fi, classé « iPhone » parce qu'il est sur le partage de connexion d'un iPhone.
     public var isSharedWifi: Bool { kind == .iphone && InterfaceKind.isWifi(displayName: displayName) }
-    /// Le même lien, nommé pour ce qu'il est (demande du 14/12) : « Wi-Fi iPhone » quand le Wi-Fi est
+    /// Le même lien, nommé pour ce qu'il est : « Wi-Fi iPhone » quand le Wi-Fi est
     /// le partage de connexion d'un iPhone. Reste reconnu comme Wi-Fi (`isWifi`).
     public var namedForWhatItIs: InterfaceInfo {
         guard isSharedWifi, !displayName.localizedCaseInsensitiveContains("iphone") else { return self }
@@ -144,7 +144,7 @@ public struct FallbackOrder: Sendable, Equatable {
     /// Familles dans l'ordre de préférence. Une famille absente de la liste passe après toutes.
     public var kinds: [InterfaceKind]
 
-    /// Les liens au forfait en dernier ; l'iPhone avant le routeur mobile (cadrage du 06/12, T4).
+    /// Les liens au forfait en dernier ; l'iPhone avant le routeur mobile (cadrage, T4).
     public static let standard = FallbackOrder(kinds: [.ethernet, .wifi, .iphone, .mobileRouter])
 
     public init(kinds: [InterfaceKind]) {
@@ -163,7 +163,7 @@ public struct FallbackOrder: Sendable, Equatable {
     public var rawValues: [String] { kinds.map(\.rawValue) }
 
     /// Le même ordre, complété en fin de liste par les familles de l'ordre standard qui y manquent.
-    /// Sert à faire entrer une famille nouvelle (routeur mobile, 06/12) dans un ordre déjà
+    /// Sert à faire entrer une famille nouvelle (routeur mobile) dans un ordre déjà
     /// enregistré, sans toucher à ce que l'utilisateur a choisi.
     public var completed: FallbackOrder {
         FallbackOrder(kinds: kinds + Self.standard.kinds.filter { !kinds.contains($0) })

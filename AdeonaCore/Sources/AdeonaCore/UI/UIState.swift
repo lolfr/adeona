@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — état dérivé de l'interface (consigne d'interface du 30/11, §3).
+// Adeona — état dérivé de l'interface (consigne d'interface, §3).
 // L'icône, le menu et la fenêtre lisent UN état, recalculé à partir des objets du moteur par une
 // fonction pure : les vues ne décident rien. Tout est testé par `swift test`, sans SwiftUI.
 

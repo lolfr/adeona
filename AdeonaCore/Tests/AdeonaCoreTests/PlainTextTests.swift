@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Vocabulaire grand public (refonte d'interface du 12/12) : qualité, phrases d'état, chaîne de la panne.
+// Vocabulaire grand public (refonte d'interface) : qualité, phrases d'état, chaîne de la panne.
 
 import Foundation
 import Testing

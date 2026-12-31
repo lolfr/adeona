@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — bascule gardée dans le spike (CDC §7.1, cadrage du 30/11) :
+// Adeona — bascule gardée dans le spike (CDC §7.1, cadrage) :
 // pré-vol (route + 3 ICMP) → épinglage → vérification (trafic par le tunnel sous 2 s)
 // → commit, retour arrière ou état dégradé. La logique vit dans AdeonaCore (SwitchGuard) ;
 // ce fichier ne fait que la relier au TunnelController et au journal du spike.
@@ -69,7 +69,7 @@ enum GuardedSwitch {
             route: DarwinRouteProbe(),
             echo: echo,
             tunnel: TunnelPinAdapter(tunnel: tunnel),
-            // La vérification exige aussi des octets sortis par l'interface visée (cas du 30/11 :
+            // La vérification exige aussi des octets sortis par l'interface visée (cas :
             // épinglage accepté sans effet, trafic revenu par l'ancienne interface).
             verifier: TunnelEchoVerifier(echo: echo, tunnelHost: facts.tunnelHost, traffic: DarwinInterfaceCounters()),
             log: { journal.log($0) }
