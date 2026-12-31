@@ -137,7 +137,7 @@ public struct AppEvent: Sendable, Equatable, Codable, Identifiable {
     /// Événement de la surveillance. Un écho perdu isolé, compté ou excusé, n'est pas un fait marquant.
     public static func monitored(_ event: MonitorEvent, interfaceName: (UInt32) -> String?, at date: Date) -> AppEvent? {
         switch event {
-        case .miss, .excused:
+        case .miss, .excused, .interfaceBack, .portal, .waiting:
             return nil
         case .down(let misses):
             return AppEvent(date: date, kind: .outage, severity: .bad, text: tr("Panne du tunnel après \(misses) échos perdus"),

@@ -14,7 +14,8 @@ struct SiteProfileTests {
                                                       brokerName: "broker.example.org"))
         #expect(read.profile.hub == SiteProfile.Hub(network: "198.51.100.0/24", dns: ["198.51.100.1"],
                                                     speedtest: .init(host: "198.51.100.1", port: 5201),
-                                                    speedtestCeilingMbps: 500))
+                                                    speedtestCeilingMbps: 500,
+                                                    homeExitAddress: "198.51.100.11", homeExitDNS: ["192.0.2.10"]))
         #expect(read.profile.probes?.topics == "probes")
         #expect(read.profile.probes?.identity == "adeona-mac")
     }
@@ -173,4 +174,53 @@ struct SiteProfileTests {
     // Défauts et fichier illisible.
     #expect(SiteProfileText.file(exists: true, unreadable: nil, profile: full, problems: 2).text == "⚠ Lu, 3 sections sur 3, 2 défauts ci-dessous.")
     #expect(SiteProfileText.file(exists: true, unreadable: "illisible", profile: full, problems: 0).tone == .bad)
+}
+
+// MARK: - Sortie Maison du mode Voyage
+
+@Test func homeExitIsOptionalAndReadWithOrWithoutItsPrefix() {
+    let read = SiteProfileFile.parse("""
+    [Hub]
+    Network = 198.51.100.0/24
+    DNS = 198.51.100.1
+    HomeExitAddress = 198.51.100.11/32
+    HomeExitDNS = 192.0.2.10, 192.0.2.11
+    """)
+    #expect(read.problems.isEmpty)
+    let hub = read.profile.hub
+    #expect(hub?.homeExitAddress == "198.51.100.11")
+    #expect(hub?.homeExitDNS == ["192.0.2.10", "192.0.2.11"])
+    #expect(hub?.hasHomeExit == true)
+    #expect(hub?.voyageDNS(for: .home) == ["192.0.2.10", "192.0.2.11"])
+    #expect(hub?.voyageDNS(for: .relay) == ["198.51.100.1"])
+
+    let plain = SiteProfileFile.parse("[Hub]\nNetwork = 198.51.100.0/24\nDNS = 198.51.100.1\n").profile.hub
+    #expect(plain?.homeExitAddress == nil && plain?.hasHomeExit == false)
+    #expect(plain?.voyageDNS(for: .home) == ["198.51.100.1"])
+}
+
+@Test func homeExitWithoutItsOwnResolverUsesTheVoyageOne() {
+    let hub = SiteProfileFile.parse("[Hub]\nNetwork = 198.51.100.0/24\nDNS = 198.51.100.1\nHomeExitAddress = 198.51.100.11\n").profile.hub
+    #expect(hub?.hasHomeExit == true)
+    #expect(hub?.voyageDNS(for: .home) == ["198.51.100.1"])
+}
+
+@Test func aBadHomeExitIsReportedAndDropsTheHub() {
+    let read = SiteProfileFile.parse("[Hub]\nNetwork = 198.51.100.0/24\nHomeExitAddress = 198.51.100.0/24\n")
+    #expect(read.profile.hub == nil)
+    #expect(read.problems.first?.message == "HomeExitAddress : une adresse IPv4 attendue, pas « 198.51.100.0/24 »")
+    let lone = SiteProfileFile.parse("[Hub]\nNetwork = 198.51.100.0/24\nHomeExitDNS = 192.0.2.10\n")
+    #expect(lone.profile.hub?.hasHomeExit == false)
+    #expect(lone.problems.map(\.message) == ["HomeExitDNS sans HomeExitAddress : ignoré, pas de sortie Maison"])
+}
+
+@Test func aProfileSavedBeforeTheHomeExitStillDecodes() throws {
+    // Profil remis à l'extension par une app plus ancienne : sans les clés de la sortie Maison.
+    let old = #"{"hub":{"dns":["198.51.100.1"],"network":"198.51.100.0/24"}}"#
+    let profile = try #require(SiteProfile(encoded: old))
+    #expect(profile.hub?.homeExitAddress == nil)
+    #expect(profile.hub?.homeExitDNS == [])
+    let roundTrip = SiteProfile(hub: .init(network: "198.51.100.0/24", dns: ["198.51.100.1"],
+                                           homeExitAddress: "198.51.100.11", homeExitDNS: ["192.0.2.10"]))
+    #expect(SiteProfile(encoded: roundTrip.encoded) == roundTrip)
 }

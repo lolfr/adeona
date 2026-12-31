@@ -52,12 +52,30 @@ public struct SiteProfile: Sendable, Equatable, Codable {
         public var speedtest: Endpoint?
         /// Débit maximal connu du hub, en Mbit/s (facultatif).
         public var speedtestCeilingMbps: Int?
+        /// Sortie « Maison » du mode Voyage : l'adresse IPv4 que le Mac prend dans le
+        /// tunnel pour que le hub fasse sortir son trafic par la maison. Absente : pas de sortie Maison.
+        public var homeExitAddress: String?
+        /// Résolveurs de la sortie Maison ; vide : ceux du mode Voyage (`dns`).
+        public var homeExitDNS: [String] { homeExitResolvers ?? [] }
+        /// Absent d'un profil enregistré avant l'apparition de la clé : il se relit sans elle.
+        private var homeExitResolvers: [String]?
 
-        public init(network: String, dns: [String] = [], speedtest: Endpoint? = nil, speedtestCeilingMbps: Int? = nil) {
+        public init(network: String, dns: [String] = [], speedtest: Endpoint? = nil, speedtestCeilingMbps: Int? = nil,
+                    homeExitAddress: String? = nil, homeExitDNS: [String] = []) {
             self.network = network
             self.dns = dns
             self.speedtest = speedtest
             self.speedtestCeilingMbps = speedtestCeilingMbps
+            self.homeExitAddress = homeExitAddress
+            self.homeExitResolvers = homeExitDNS.isEmpty ? nil : homeExitDNS
+        }
+
+        /// La sortie Maison est possible : une adresse de sortie, et un résolveur pour elle.
+        public var hasHomeExit: Bool { homeExitAddress != nil && !(homeExitDNS.isEmpty && dns.isEmpty) }
+
+        /// Les résolveurs du mode Voyage pour une sortie donnée.
+        public func voyageDNS(for exit: VoyageExit) -> [String] {
+            exit == .home && !homeExitDNS.isEmpty ? homeExitDNS : dns
         }
     }
 
@@ -149,7 +167,7 @@ public enum SiteProfileFile {
 
     private static let known: [String: Set<String>] = [
         "home": ["subnet", "route", "broker", "brokername"],
-        "hub": ["network", "dns", "speedtest", "speedtestceiling"],
+        "hub": ["network", "dns", "speedtest", "speedtestceiling", "homeexitaddress", "homeexitdns"],
         "probes": ["broker", "servername", "identity", "topics", "homesite"],
     ]
 
@@ -267,11 +285,33 @@ public enum SiteProfileFile {
                 ok = false
             }
         }
+        var homeExit: String?
+        if let value = v["homeexitaddress"] {
+            // « 10.0.0.11 » ou « 10.0.0.11/32 » : une seule adresse, pas un réseau.
+            let address = value.text.hasSuffix("/32") ? String(value.text.dropLast(3)) : value.text
+            if isIPv4Address(address) {
+                homeExit = address
+            } else {
+                problems.append(.init(line: value.line, message: tr("HomeExitAddress : une adresse IPv4 attendue, pas « \(value.text) »")))
+                ok = false
+            }
+        }
+        var homeExitDNS: [String] = []
+        if let value = v["homeexitdns"] {
+            homeExitDNS = value.text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if homeExitDNS.isEmpty || !homeExitDNS.allSatisfy(isIPv4Address) {
+                problems.append(.init(line: value.line, message: tr("HomeExitDNS : adresses IPv4 séparées par des virgules attendues")))
+                ok = false
+            } else if v["homeexitaddress"] == nil {
+                problems.append(.init(line: value.line, message: tr("HomeExitDNS sans HomeExitAddress : ignoré, pas de sortie Maison")))
+            }
+        }
         guard ok, let network else {
             problems.append(.init(line: line, message: tr("[Hub] ignorée : ni maison reconnue, ni mode Voyage, ni débit par le tunnel")))
             return nil
         }
-        return SiteProfile.Hub(network: network, dns: dns, speedtest: speedtest, speedtestCeilingMbps: ceiling)
+        return SiteProfile.Hub(network: network, dns: dns, speedtest: speedtest, speedtestCeilingMbps: ceiling,
+                               homeExitAddress: homeExit, homeExitDNS: homeExit == nil ? [] : homeExitDNS)
     }
 
     private static func probes(_ v: [String: Value], line: Int?, problems: inout [SiteProfileProblem]) -> SiteProfile.Probes? {
@@ -406,6 +446,10 @@ public enum SiteProfileFile {
     # Speed test server reached through the tunnel, and the hub's known ceiling (optional).
     Speedtest = 198.51.100.1:5201
     SpeedtestCeiling = 500
+    # Home exit of the Voyage mode (optional): the Mac's tunnel address when it chooses to leave
+    # the Internet through home (the hub must route it there), and the resolver used then.
+    HomeExitAddress = 198.51.100.11
+    HomeExitDNS = 192.0.2.10
 
     [Probes]
     # MQTT broker where the probes publish, with mutual TLS (optional section).

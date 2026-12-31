@@ -161,13 +161,31 @@ private struct TunnelBlock: View {
             }
             .toggleStyle(.switch).controlSize(.small)
             .disabled(model.tunnel.manager == nil)
+
+            // Sortie du mode : seulement si le profil la permet, mode demandé.
+            if model.homeExitAvailable, model.tunnel.voyageWanted {
+                VStack(alignment: .leading, spacing: 4) {
+                    Picker("Sortie", selection: Binding(get: { model.tunnel.voyageExit }, set: { model.setVoyageExit($0) })) {
+                        ForEach(VoyageExit.allCases, id: \.self) { exit in
+                            Text(exit == .home ? model.homeName : VoyageText.exitLabel(exit)).tag(exit)
+                        }
+                    }
+                    .pickerStyle(.segmented).controlSize(.small)
+                    SmallLine(model.voyageExitLine).font(.caption)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .menuPadding()
     }
 
     /// « muet depuis n s » avance seul : la ligne se relit chaque seconde quand le tunnel est en panne.
     @ViewBuilder private var subline: some View {
-        if state.headline == .degraded {
+        if state.headline == .degraded, model.surveillance.waitingForNetwork {
+            // Aucune connexion nulle part : ce n'est pas le tunnel, ton neutre.
+            Text(TunnelSurveillance.noNetworkHint).font(.caption).foregroundStyle(Theme.secondary)
+        } else if state.headline == .degraded {
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 Text(model.mutedSeconds.map { String(localized: "Ne répond plus depuis \($0) s") } ?? String(localized: "Ne répond plus"))
                     .font(.caption).foregroundStyle(Theme.red)

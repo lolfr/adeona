@@ -13,6 +13,40 @@
 
 import Foundation
 
+/// Série de mesures du retour express : une perte relance UNE fois la série de
+/// `ExpressReturn.rounds` mesures (portail tout juste passé, Wi-Fi qui s'installe), au lieu de
+/// rendre aussitôt la main au rythme normal (30 s par tour, 1 min 30 au moins).
+public struct ExpressSeries: Sendable, Equatable {
+    /// Séries relancées après une perte, au plus.
+    public static let restarts = 1
+
+    public enum Step: Sendable, Equatable {
+        /// Mesure propre : poser la question du retour.
+        case ask
+        /// Perte : nouvelle série de mesures.
+        case restart
+        /// Perte, plus de relance : rythme normal.
+        case giveUp
+    }
+
+    /// Mesures propres de la série en cours.
+    public private(set) var clean = 0
+    public private(set) var restartsUsed = 0
+
+    public init() {}
+
+    public mutating func measured(clean isClean: Bool) -> Step {
+        if isClean {
+            clean += 1
+            return .ask
+        }
+        clean = 0
+        guard restartsUsed < Self.restarts else { return .giveUp }
+        restartsUsed += 1
+        return .restart
+    }
+}
+
 public enum ExpressReturn {
     /// Tours de mesure de la rafale, et leur espacement (départ à départ).
     public static let rounds = 3

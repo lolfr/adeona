@@ -197,7 +197,9 @@ struct TunnelMonitorTests {
         #expect(r.monitor.nextDelay == .seconds(2))
     }
 
-    @Test func degradedDoesNotReplayTheSameRefusedFallbackEveryTurn() async {
+    /// Essai : l'iPhone en USB, refusé à la panne parce qu'il n'était pas encore prêt,
+    /// répond quelques secondes après. Il est retenté à chaque tour de la sonde, qui s'espace.
+    @Test func degradedRetriesTheRefusedFallbackAsTheProbeSpacesOut() async {
         let r = rig(echo: [], verify: [.noReply], mode: .follow, current: 5, candidates: [16])
         r.echo.fallback = nil
         r.switcher.outcomes = [16: .refused]
@@ -205,11 +207,13 @@ struct TunnelMonitorTests {
         #expect(r.monitor.health == .degraded)
         #expect(r.switcher.calls.count == 1)
         await steps(r.monitor, 4)                  // la sonde s'espace : 4, 8, 16, 32 s
-        #expect(r.switcher.calls.count == 1)
-        await r.monitor.step()                     // rythme le plus lent atteint (60 s)
-        #expect(r.switcher.calls.count == 2)
+        #expect(r.switcher.calls.count == 5)
         #expect(r.monitor.health == .degraded)
-        #expect(r.monitor.nextDelay == .seconds(60))
+        r.switcher.outcomes = [16: .committed]     // l'iPhone est prêt
+        await r.monitor.step()
+        #expect(r.switcher.calls.count == 6)
+        #expect(r.monitor.health == .healthy)
+        #expect(r.monitor.nextDelay == .seconds(2))
     }
 
     @Test func aChangedFallbackListRestartsTheShortDelay() async {
@@ -220,7 +224,7 @@ struct TunnelMonitorTests {
         #expect(r.monitor.nextDelay == .seconds(16))
         r.interfaces.candidates = [16, 22]
         await r.monitor.step()
-        #expect(r.switcher.calls.map(\.0) == [16, 16, 22])
+        #expect(r.switcher.calls.map(\.0) == [16, 16, 16, 16, 16, 22])   // 16 retenté à chaque tour
         #expect(r.monitor.health == .degraded)
         #expect(r.monitor.nextDelay == .seconds(2))
     }
@@ -246,6 +250,112 @@ struct TunnelMonitorTests {
         await r.monitor.carrierLost()              // signal de changement d'interfaces, sans attendre le tour
         #expect(r.switcher.calls.map(\.0) == [16])
         #expect(r.monitor.health == .healthy)
+    }
+
+    // MARK: - Réveil au retour d'une interface
+
+    /// iPhone en USB (22) porteur, mode Avion : porteur disparu, aucun repli, état dégradé ; la sonde
+    /// s'espace jusqu'à 60 s.
+    func degradedAt60s(mode: MonitorMode = .follow) async -> Rig {
+        let r = rig(echo: [], mode: mode, current: 22, candidates: [])
+        r.echo.fallback = nil
+        r.interfaces.gone = [22]
+        await r.monitor.carrierLost()
+        #expect(r.monitor.health == .degraded)
+        while r.monitor.nextDelay != .seconds(60) { await r.monitor.step() }
+        return r
+    }
+
+    /// Joue les tours comme la boucle : rend le temps simulé écoulé jusqu'au rétablissement.
+    func runUntilHealthy(_ r: Rig, maxSteps: Int = 10, beforeStep: (Int) -> Void = { _ in }) async -> Duration? {
+        var elapsed = Duration.zero
+        for index in 0..<maxSteps {
+            beforeStep(index)
+            await r.monitor.step()
+            if r.monitor.health == .healthy { return elapsed }
+            elapsed += r.monitor.nextDelay
+        }
+        return nil
+    }
+
+    @Test func returningCarrierProbesAtOnceAndRecoversWithinSixSeconds() async {
+        for mode in [MonitorMode.follow, .manual] {
+            let r = await degradedAt60s(mode: mode)
+            let before = r.echo.calls
+            r.interfaces.gone = []                      // mode Avion coupé : l'iPhone revient
+            await r.monitor.carrierLost()
+            #expect(r.events.last == .interfaceBack(interface: 22, appeared: false))
+            #expect(r.monitor.nextDelay == .zero)       // la boucle ne dort pas : sonde tout de suite
+            #expect(r.echo.calls == before)             // le signal ne sonde pas lui-même
+            // Pas encore routable au 1er essai, répond au 2e (2 s après).
+            let elapsed = await runUntilHealthy(r) { index in if index == 1 { r.echo.fallback = 30 } }
+            #expect(elapsed == .seconds(2))
+            #expect(r.monitor.health == .healthy)
+            #expect(r.events.last == .recovered(by: "sonde après le retour de l'interface"))
+            #expect(r.monitor.nextDelay == .seconds(2))
+        }
+    }
+
+    @Test func appearingFallbackNotReadyYetIsRetriedInTheBurst() async {
+        let r = await degradedAt60s()
+        r.interfaces.candidates = [16]
+        r.switcher.outcomes = [16: .refused]           // apparue, pas encore prête
+        await r.monitor.carrierLost()
+        #expect(r.switcher.calls.map(\.0) == [16])
+        #expect(r.events.last == .interfaceBack(interface: 16, appeared: true))
+        #expect(r.monitor.nextDelay == .zero)
+        let elapsed = await runUntilHealthy(r) { index in if index == 1 { r.switcher.outcomes = [16: .committed] } }
+        #expect(elapsed == .seconds(2))
+        #expect(r.events.last == .recovered(by: "bascule vers l'interface 16", interface: 16))
+    }
+
+    @Test func aFailedBurstRestartsTheDegradedSpacingFromTheStart() async {
+        let r = await degradedAt60s()
+        r.interfaces.gone = []
+        await r.monitor.carrierLost()
+        var gaps: [Duration] = []
+        for _ in 0..<5 {
+            await r.monitor.step()
+            gaps.append(r.monitor.nextDelay)
+        }
+        // Rafale (0, +2, +5 s), puis l'espacement dégradé reprend à son début.
+        #expect(gaps == [.seconds(2), .seconds(3), .seconds(2), .seconds(4), .seconds(8)])
+        #expect(r.monitor.health == .degraded)
+    }
+
+    @Test func aFlappingInterfaceDoesNotStormTheProbe() async {
+        let r = await degradedAt60s()
+        let probesBefore = r.echo.calls
+        func flap(_ times: Int) async {
+            for _ in 0..<times {
+                r.interfaces.gone = [22]
+                await r.monitor.carrierLost()
+                r.interfaces.gone = []
+                await r.monitor.carrierLost()
+            }
+        }
+        func wakes() -> Int { r.events.filter { if case .interfaceBack = $0 { true } else { false } }.count }
+        await flap(5)
+        #expect(wakes() == 1)
+        await steps(r.monitor, 3)                       // la rafale (toutes perdues)
+        await flap(5)
+        #expect(wakes() == 1)                           // pas de nouvelle rafale sans sonde ordinaire
+        #expect(r.monitor.nextDelay == .seconds(2))
+        await r.monitor.step()                          // sonde ordinaire
+        await flap(1)
+        #expect(wakes() == 2)
+        #expect(r.echo.calls == probesBefore + 4)       // 3 sondes de rafale + 1 ordinaire, rien de plus
+    }
+
+    @Test func aWakeInterruptsTheLongSleep() async {
+        let r = await degradedAt60s()
+        let started = ContinuousClock.now
+        async let slept: Void = r.monitor.sleepUntilNextStep(startedAt: started)   // 60 s
+        try? await Task.sleep(for: .milliseconds(100))
+        r.interfaces.gone = []
+        await r.monitor.carrierLost()
+        await slept
+        #expect(ContinuousClock.now - started < .seconds(5))
     }
 
     /// Banc du 30/11 : un écho perdu dure 1,5 s ; l'intervalle se compte d'un départ à l'autre.
@@ -347,12 +457,13 @@ struct TunnelMonitorTests {
         var asked = 0
         var outages = 0
         var attempts: [Bool] = []
-        func returnTarget(carrier: UInt32) async -> UInt32? {
+        func returnTarget(carrier: UInt32, blocked: Set<UInt32>) async -> UInt32? {
             asked += 1
             return target
         }
         func outageHappened() { outages += 1 }
-        func returnAttempted(committed: Bool) { attempts.append(committed) }
+        func returnAttempted(to target: UInt32, committed: Bool) { attempts.append(committed) }
+        func portalSeen(_ interface: UInt32, passed: Bool) {}
     }
 
     @Test func followModeReturnsToPreferredInterface() async {

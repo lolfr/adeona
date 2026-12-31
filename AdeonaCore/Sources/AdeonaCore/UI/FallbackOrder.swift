@@ -181,6 +181,14 @@ public struct FallbackOrder: Sendable, Equatable {
         }
     }
 
+    /// La mieux classée des interfaces utilisables qui passent avant la porteuse, si elle attend
+    /// son portail captif : le menu dit quoi faire. `nil` sinon.
+    public func waitingForPortal(_ interfaces: [InterfaceInfo], carrier: UInt32, blocked: [UInt32]) -> InterfaceInfo? {
+        guard let current = interfaces.first(where: { $0.index == carrier }) else { return nil }
+        let best = sorted(interfaces).first { $0.isUsable && rank($0.kind) < rank(current.kind) }
+        return best.flatMap { blocked.contains($0.index) ? $0 : nil }
+    }
+
     /// Interfaces de repli pour la surveillance : utilisables, sans `current`, dans l'ordre.
     public func candidates(_ interfaces: [InterfaceInfo], excluding current: UInt32) -> [UInt32] {
         sorted(interfaces).filter { $0.isUsable && $0.index != current }.map(\.index)

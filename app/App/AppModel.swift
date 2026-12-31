@@ -110,7 +110,11 @@ final class AppModel {
             lines.append(LineText("⚠ \(mismatch).", .warning))
         }
         if let line = VerdictText.line(verdicts.verdict) { lines.append(line) }
-        if let refused = surveillance.refusedReturn, Date().timeIntervalSince(refused.at) < 600,
+        if surveillance.mode == .follow, surveillance.health == .healthy, let carrier = tunnel.lastStatus?.boundIfIndex,
+           let waiting = prefs.fallbackOrder.waitingForPortal(interfaces.infos, carrier: carrier, blocked: surveillance.portalBlocked) {
+            // Portail à passer, tunnel sain ailleurs : dire quoi faire.
+            lines.append(VerdictText.portalReturn(targetName: waiting.displayName, carrierName: interfaceName(carrier)))
+        } else if let refused = surveillance.refusedReturn, Date().timeIntervalSince(refused.at) < 600,
            let carrier = tunnel.lastStatus?.boundIfIndex, carrier != refused.target,
            let name = interfaceName(refused.target) {
             lines.append(VerdictText.refusedReturn(targetName: name, carrierName: interfaceName(carrier)))
@@ -133,6 +137,103 @@ final class AppModel {
     func setVoyage(_ wanted: Bool) {
         tunnel.setVoyageWanted(wanted)
         voyageLastTry = nil
+        if !wanted { forgetHomeExit() }
+        Task { await reconcileVoyage() }
+    }
+
+    // MARK: Sortie du mode Voyage
+
+    /// Surveillance de la sortie Maison (N2) : repli d'office sur le relais, retour proposé.
+    private(set) var homeExitWatch = HomeExitWatch()
+    /// Prochain essai de la surveillance, et essai en cours.
+    @ObservationIgnored private var homeExitNextCheck: Date?
+    @ObservationIgnored private var homeExitChecking = false
+    /// Dernier essai d'application d'une sortie : les nouveaux essais sont espacés de 15 s.
+    @ObservationIgnored private var voyageExitLastTry: Date?
+
+    /// Le profil permet la sortie Maison (`[Hub] HomeExitAddress`).
+    var homeExitAvailable: Bool { SiteProfileStore.shared.profile.hub?.hasHomeExit == true }
+
+    /// Un repli d'office sur le relais est en cours, ou son retour vient d'être proposé.
+    var homeExitFellBack: Bool {
+        switch homeExitWatch.state {
+        case .fellBack, .offered: return true
+        case .idle, .watching: return false
+        }
+    }
+
+    /// Ligne sous le sélecteur de sortie du menu.
+    var voyageExitLine: LineText {
+        VoyageText.exitLine(wanted: tunnel.voyageExit, applied: voyagePhase == .active ? tunnel.voyageExitApplied : nil,
+                            fellBack: homeExitFellBack, homeName: homeName)
+    }
+
+    /// Sélecteur « Sortie : Relais | Maison » du menu, ou le bouton de la notification (N2).
+    func setVoyageExit(_ exit: VoyageExit) {
+        tunnel.setVoyageExit(exit, reason: "choisie par l'utilisateur")
+        // Un nouveau choix oublie le repli précédent ; la surveillance repart quand la sortie Maison
+        // sera en service.
+        forgetHomeExit()
+        voyageExitLastTry = nil
+        Task { await reconcileVoyage() }
+    }
+
+    private func forgetHomeExit() {
+        homeExitWatch.reset()
+        homeExitNextCheck = nil
+        notifier.dismiss(.homeExit)
+    }
+
+    /// Toutes les 2 s, mode allumé : la surveillance de la sortie Maison, un essai toutes les 30 s.
+    /// Sortie Maison en service : Internet est-il joignable PAR le tunnel (la page d'Apple, comme
+    /// le portail) ? Après un repli : la maison répond-elle (son serveur, joint par le tunnel) ?
+    private func checkHomeExit() {
+        guard voyagePhase == .active, !homeExitChecking else { return }
+        let profile = SiteProfileStore.shared.profile
+        let homeTarget = (profile.home?.broker ?? profile.probes?.broker).map { PublicTarget(host: $0.host, port: $0.port) }
+        let internetTurn: Bool
+        switch homeExitWatch.state {
+        case .watching:
+            guard tunnel.voyageExitApplied == .home else { return }
+            internetTurn = true
+        case .fellBack:
+            guard homeTarget != nil else { return }
+            internetTurn = false
+        case .idle, .offered:
+            return
+        }
+        if let next = homeExitNextCheck, Date() < next { return }
+        homeExitNextCheck = Date().addingTimeInterval(HomeExitWatch.interval)
+        homeExitChecking = true
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.homeExitChecking = false }
+            if internetTurn {
+                let blocked = await PortalCheck.blocked()
+                let action = self.homeExitWatch.internetCheck(ok: blocked == nil, tunnelAnswers: self.tunnelAnswers)
+                if let blocked, case .watching(let failures) = self.homeExitWatch.state, failures > 0 {
+                    self.journal.log("voyage : sortie Maison, Internet sans réponse (\(failures)/\(HomeExitWatch.failuresBeforeFallback)) · \(blocked.logged)")
+                }
+                if action == .fallBack { self.homeExitFellSilent() }
+            } else if let homeTarget {
+                let answered = await self.reach.reach(homeTarget, through: nil, timeout: .seconds(5)) != nil
+                if self.homeExitWatch.homeCheck(ok: answered) == .offerReturn {
+                    self.journal.log("voyage : \(self.homeName) répond de nouveau (\(HomeExitWatch.successesBeforeOffer) fois) · retour proposé, pas fait d'office")
+                    self.notifier.submit(NoticeText.homeExitBack(homeName: self.homeName), enabled: self.prefs.notifications)
+                }
+            }
+        }
+    }
+
+    /// N2 : la maison ne fait plus sortir Internet, alors que le tunnel répond. Retour d'office au
+    /// relais : Internet continue de passer, au prix d'une coupure des connexions ouvertes.
+    private func homeExitFellSilent() {
+        journal.log("voyage : sortie Maison sans Internet \(HomeExitWatch.failuresBeforeFallback) fois de suite, tunnel en service · retour au relais")
+        tunnel.setVoyageExit(.relay, reason: "\(homeName) ne répond plus")
+        voyageExitLastTry = nil
+        notifier.submit(NoticeText.homeExitDown(homeName: homeName), enabled: prefs.notifications)
+        events.add(AppEvent(date: Date(), kind: .route, severity: .warning,
+                            text: "Mode Voyage : la maison ne répond plus, sortie par le relais"))
         Task { await reconcileVoyage() }
     }
 
@@ -148,15 +249,34 @@ final class AppModel {
             return
         }
         if !wanted {
-            if tunnel.voyageOn == true, let error = await tunnel.sendVoyage(false) {
+            // Une attente de la décision maison s'annule aussi : l'extension allumerait sinon seule.
+            if tunnel.voyageOn == true || tunnel.voyagePending, let error = await tunnel.sendVoyage(false) {
                 voyagePhase = .failed(String(localized: "extinction : \(error)"))
                 return
             }
             voyagePhase = .off
             return
         }
-        if tunnel.homeRecognized == true { voyagePhase = .suspendedAtHome; return }
-        if tunnel.voyageOn == true { voyagePhase = .active; return }
+        if tunnel.homeRecognized == true {
+            // Suspendu à la maison : la sortie Maison était un choix de séance, elle ne survit pas.
+            if tunnel.voyageExit == .home { tunnel.setVoyageExit(.relay, reason: "réseau de la maison reconnu") }
+            if homeExitWatch.state != .idle { forgetHomeExit() }
+            voyagePhase = .suspendedAtHome
+            return
+        }
+        if tunnel.voyageOn == true {
+            if voyagePhase == .waitingHome {
+                events.add(AppEvent(date: Date(), kind: .route, severity: .warning, text: "Mode Voyage allumé : tout le trafic par le hub"))
+            }
+            voyagePhase = .active
+            await reconcileVoyageExit()
+            return
+        }
+        // Montage du tunnel : l'extension attend sa première décision « maison ou pas ».
+        if tunnel.voyagePending {
+            voyagePhase = .waitingHome
+            return
+        }
         if let last = voyageLastTry, Date().timeIntervalSince(last) < 15 { return }
         voyageLastTry = Date()
         voyagePhase = .checkingPortal
@@ -170,10 +290,34 @@ final class AppModel {
             voyagePhase = .failed(error)
             return
         }
-        voyagePhase = tunnel.voyageOn == true ? .active : .failed(String(localized: "l'extension ne l'a pas appliqué"))
+        voyagePhase = tunnel.voyageOn == true ? .active
+            : tunnel.voyagePending ? .waitingHome : .failed(String(localized: "l'extension ne l'a pas appliqué"))
         if voyagePhase == .active {
             events.add(AppEvent(date: Date(), kind: .route, severity: .warning, text: "Mode Voyage allumé : tout le trafic par le hub"))
+            if tunnel.voyageExitApplied == .home { homeExitWatch.homeExitApplied() }
         }
+    }
+
+    /// Mode allumé : fait converger la sortie en service vers la sortie voulue (N1). Un refus de
+    /// l'extension (profil sans sortie Maison) ramène la sortie voulue à celle en service.
+    private func reconcileVoyageExit() async {
+        let wanted = tunnel.voyageExit
+        let applied = tunnel.voyageExitApplied ?? .relay
+        guard wanted != applied else {
+            if applied == .home, homeExitWatch.state == .idle { homeExitWatch.homeExitApplied() }
+            return
+        }
+        if let last = voyageExitLastTry, Date().timeIntervalSince(last) < 15 { return }
+        voyageExitLastTry = Date()
+        if let error = await tunnel.sendVoyage(true) {
+            journal.log("voyage : sortie \(wanted == .home ? "Maison" : "Relais") refusée (\(error))")
+            tunnel.setVoyageExit(applied, reason: "refusée par l'extension")
+            return
+        }
+        guard tunnel.voyageExitApplied == wanted else { return }
+        if wanted == .home { homeExitWatch.homeExitApplied(); homeExitNextCheck = nil }
+        events.add(AppEvent(date: Date(), kind: .route, severity: wanted == .home ? .warning : .good,
+                            text: wanted == .home ? "Mode Voyage : sortie par la maison" : "Mode Voyage : sortie par le relais"))
     }
 
     /// Résultat de la dernière bascule lancée du menu, affiché 3 s sur la ligne de sa cible (§5.4).
@@ -475,6 +619,11 @@ final class AppModel {
         registerLoginItemOnce()
         notifier.start(journal: journal, enabled: prefs.notifications)
         notifier.onReturnNow = { [weak self] in Task { await self?.returnNow() } }
+        notifier.homeExitLabel = { [weak self] in NoticeText.homeExitLabel(homeName: self?.homeName ?? String(localized: "Maison")) }
+        notifier.onHomeExit = { [weak self] in
+            self?.journal.log("notification : « Sortir par la maison » touché")
+            self?.setVoyageExit(.home)
+        }
         wireEvents()
         wireStats()
         verdicts.probes = { [weak self] in self?.probeChannel.sight ?? .unread }
@@ -548,6 +697,13 @@ final class AppModel {
         surveillance.onMonitorEvent = { [weak self] event in
             guard let self else { return }
             self.notify(event)
+            // Portail passé pendant que le tunnel tient ailleurs (iPhone) : retour express vers lui.
+            // Tunnel en panne, la surveillance y bascule elle-même.
+            if case .portal(let index, true) = event, self.surveillance.health != .degraded,
+               let info = self.interfaces.infos.first(where: { $0.index == index }) {
+                self.journal.log("retour express : portail de « \(info.displayName) » passé")
+                self.startExpress(appeared: [info])
+            }
             if self.expressAsking, case .returned(_, .committed) = event { return }
             guard let typed = AppEvent.monitored(event, interfaceName: { self.interfaceName($0) }, at: Date()) else { return }
             self.events.add(typed)
@@ -655,7 +811,18 @@ final class AppModel {
         case .returned(let target, .committed):
             notifier.submit(NoticeText.returned(targetName: interfaceName(target), metered: isMetered(target)), enabled: enabled)
         case .degraded:
-            notifier.submit(NoticeText.tunnelDown(), enabled: enabled)
+            // La seule connexion de secours est derrière un portail : le dire.
+            if let blocked = surveillance.portalBlocked.first {
+                notifier.submit(NoticeText.portalBlocked(networkName: interfaceName(blocked)), enabled: enabled)
+            } else {
+                notifier.submit(NoticeText.tunnelDown(), enabled: enabled)
+            }
+        case .waiting:
+            // Aucune connexion nulle part : pas une panne du tunnel. Une alerte « Tunnel en panne »
+            // retenue, ou montrée quand une connexion était encore là, est retirée.
+            notifier.withdraw(.tunnel)
+        case .portal(let index, false) where surveillance.health == .degraded:
+            notifier.submit(NoticeText.portalBlocked(networkName: interfaceName(index)), enabled: enabled)
         case .recovered(_, let interface):
             let via = interface ?? tunnel.lastStatus?.boundIfIndex
             notifier.submit(NoticeText.tunnelBack(viaName: interfaceName(via)), enabled: enabled)
@@ -673,7 +840,7 @@ final class AppModel {
         if surveillance.health == nil { notifier.dismiss(.tunnel) }
         guard let backup = surveillance.backup, notifier.isOpen(.connection),
               tunnel.lastStatus?.boundIfIndex == backup.carrier,
-              let expected = surveillance.expectedReturn(carrier: backup.carrier) else { return }
+              let expected = surveillance.expectedReturn(carrier: backup.carrier, express: expressTask != nil) else { return }
         let info = interfaces.infos.first { $0.index == backup.carrier }
         notifier.submit(NoticeText.fallback(carrierName: info?.displayName, metered: info?.kind.isMetered ?? false,
                                             preferredName: interfaceName(expected.target), estimate: expected.seconds,
@@ -698,7 +865,14 @@ final class AppModel {
     private func interfacesSeen() {
         logWifiCost()
         let appeared = scorer.noteInterfaces(interfaces.infos)
-        guard !appeared.isEmpty, expressTask == nil, surveillance.isRunning,
+        guard !appeared.isEmpty else { return }
+        startExpress(appeared: appeared)
+    }
+
+    /// Retour express vers la mieux classée de `appeared` (apparue, ou portail tout juste passé),
+    /// si le tunnel est au forfait.
+    private func startExpress(appeared: [InterfaceInfo]) {
+        guard expressTask == nil, surveillance.isRunning,
               let carrier = tunnel.lastStatus?.boundIfIndex, carrier != 0,
               let host = WgQuickFacts(config: tunnel.wgQuickConfig)?.endpoint.host,
               let candidate = ExpressReturn.candidate(appeared: appeared, carrier: interfaces.infos.first { $0.index == carrier },
@@ -746,23 +920,41 @@ final class AppModel {
                 return
             }
             target = info
+            // Portail à passer : mesurer maintenant ne mènerait à rien. Testé par
+            // l'interface ; la surveillance le reteste toutes les 3 s et relance le retour express
+            // dès qu'il est passé.
+            if await surveillance.portalBlocks(target.index) {
+                journal.log("retour express : « \(target.displayName) » a un portail à passer · retour dès qu'il est passé")
+                return
+            }
         }
         let carrierName = interfaceName(carrier) ?? "l'interface \(carrier)"
         journal.log("retour express : « \(target.displayName) » est apparue, tunnel au forfait sur « \(carrierName) » · "
                     + "\(ExpressReturn.rounds) mesures à \(Int(ExpressReturn.spacing)) s")
         var measured = 0
         var attempted = false
-        await scorer.expressRounds(for: target.index, host: host, count: ExpressReturn.rounds, spacing: ExpressReturn.spacing) { clean in
+        // Une perte relance UNE fois la série (essai : portail tout juste passé, Wi-Fi qui
+        // s'installe) avant de rendre la main au rythme normal.
+        var series = ExpressSeries()
+        let most = ExpressReturn.rounds * (ExpressSeries.restarts + 1)
+        await scorer.expressRounds(for: target.index, host: host, count: most, spacing: ExpressReturn.spacing) { clean in
             measured += 1
-            guard clean else {
-                self.journal.log("retour express : mesure \(measured) avec perte, retour au rythme normal")
+            switch series.measured(clean: clean) {
+            case .giveUp:
+                self.journal.log("retour express : mesure \(measured) avec perte, série déjà relancée, retour au rythme normal")
                 return false
+            case .restart:
+                self.journal.log("retour express : mesure \(measured) avec perte, série relancée une fois "
+                                 + "(\(ExpressReturn.rounds) mesures à \(Int(ExpressReturn.spacing)) s)")
+                return true
+            case .ask:
+                break
             }
             // La règle de retour décide (3 tours propres, anti-rebond, suspension) ; la bascule est gardée.
             self.expressAsking = true
             let outcome = await self.surveillance.considerReturnNow()
             self.expressAsking = false
-            guard let outcome else { return true }
+            guard let outcome else { return series.clean < ExpressReturn.rounds }
             attempted = true
             self.journal.log("retour express vers « \(target.displayName) » : \(outcome.rawValue) après \(measured) mesures")
             if outcome == .committed {
@@ -774,7 +966,7 @@ final class AppModel {
         }
         // Mesures propres mais retour retenu (anti-rebond après des coupures répétées, ou choix à la
         // main) : le dire, sinon la rafale s'arrête sans trace (essai du 14/12, 16:00).
-        if !attempted, measured == ExpressReturn.rounds, let expected = surveillance.expectedReturn(carrier: carrier) {
+        if !attempted, series.clean == ExpressReturn.rounds, let expected = surveillance.expectedReturn(carrier: carrier) {
             journal.log("retour express : \(measured) mesures sans perte, retour retenu par l'anti-rebond "
                         + "(coupures répétées) · \(NoticeText.delay(expected.seconds))")
         }
@@ -797,6 +989,7 @@ final class AppModel {
         announceExpectedReturn()
         notifier.tick(enabled: prefs.notifications)
         await reconcileVoyage()
+        checkHomeExit()
         // Dernière porteuse connue : c'est sur elle que le tunnel remontera.
         if let carrier = state.carrier, carrier.name != prefs.lastCarrierName { prefs.lastCarrierName = carrier.name }
     }

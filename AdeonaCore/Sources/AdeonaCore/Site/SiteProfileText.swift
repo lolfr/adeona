@@ -44,6 +44,10 @@ public enum SiteProfileText {
         var parts = [tr("réseau \(hub.network)")]
         var missing: [String] = []
         if hub.dns.isEmpty { missing.append(tr("sans DNS, pas de mode Voyage")) } else { parts.append(tr("DNS \(hub.dns.joined(separator: ", "))")) }
+        if let exit = hub.homeExitAddress {
+            parts.append(hub.homeExitDNS.isEmpty ? tr("sortie Maison \(exit)")
+                : tr("sortie Maison \(exit), DNS \(hub.homeExitDNS.joined(separator: ", "))"))
+        }
         if let speedtest = hub.speedtest {
             parts.append(tr("débit \(speedtest.text)") + (hub.speedtestCeilingMbps.map { tr(" (plafond \($0) Mbit/s)") } ?? ""))
         } else {

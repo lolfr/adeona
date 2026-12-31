@@ -20,6 +20,9 @@ public struct Notice: Sendable, Equatable {
         case connection = "connexion"
         case relay = "relais"
         case tunnel = "tunnel"
+        /// Sortie Maison du mode Voyage : la maison ne répond plus → elle
+        /// répond de nouveau.
+        case homeExit = "sortie-maison"
     }
 
     /// Ouvre un épisode, le met à jour, ou le referme.
@@ -40,9 +43,11 @@ public struct Notice: Sendable, Equatable {
     /// Ouverture retenue ce délai avant d'être montrée ; une fermeture arrivée entre-temps efface
     /// les deux (demande du 14/12 : pas d'alerte urgente pour 2 s sans tunnel en changeant de réseau).
     public var grace: TimeInterval
+    /// Bouton « Sortir par la maison » (N2) : la maison répond de nouveau après un repli.
+    public var offersHomeExit: Bool
 
     public init(subject: Subject, role: Role, title: String, body: String, offersReturn: Bool = false, urgent: Bool = false,
-                grace: TimeInterval = 0) {
+                grace: TimeInterval = 0, offersHomeExit: Bool = false) {
         self.subject = subject
         self.role = role
         self.title = title
@@ -50,6 +55,7 @@ public struct Notice: Sendable, Equatable {
         self.offersReturn = offersReturn
         self.urgent = urgent
         self.grace = grace
+        self.offersHomeExit = offersHomeExit
     }
 }
 
@@ -111,6 +117,16 @@ public enum NoticeText {
                grace: tunnelDownGrace)
     }
 
+    /// Le tunnel est en panne parce que la seule connexion de secours a un portail à passer :
+    /// à la place de « Tunnel en panne », ce qu'il y a à faire. Même sujet : elle
+    /// remplace l'alerte de panne retenue ou affichée.
+    public static func portalBlocked(networkName: String?) -> Notice {
+        let name = networkName.map { tr("« \($0) »") } ?? tr("Ce réseau")
+        return Notice(subject: .tunnel, role: .opening, title: tr("Portail à passer"),
+                      body: tr("\(name) demande de passer son portail : la fenêtre de macOS s'ouvre d'elle-même. Le tunnel y passera dès le portail franchi."),
+                      grace: tunnelDownGrace)
+    }
+
     /// Une panne qui ne dure pas ce délai n'est pas annoncée (demande du 14/12).
     public static let tunnelDownGrace: TimeInterval = 10
 
@@ -118,6 +134,23 @@ public enum NoticeText {
     public static func tunnelBack(viaName: String?) -> Notice {
         let via = viaName.map { tr(" par « \($0) »") } ?? ""
         return Notice(subject: .tunnel, role: .closing, title: tr("Tunnel rétabli"), body: tr("Le tunnel fonctionne de nouveau\(via)."))
+    }
+
+    /// Libellé du bouton de la notification « la maison répond de nouveau » (N2).
+    public static func homeExitLabel(homeName: String) -> String { tr("Sortir par \(homeName)") }
+
+    /// N2 : en mode Voyage, sortie Maison, la maison ne répond plus ; le trafic sort par le relais.
+    /// Pas urgente : Internet continue de passer.
+    public static func homeExitDown(homeName: String) -> Notice {
+        Notice(subject: .homeExit, role: .opening, title: tr("\(homeName) ne répond plus"),
+               body: tr("Mode Voyage : Internet ne sortait plus par \(homeName). Le trafic sort maintenant par le relais. Une notification dira quand \(homeName) répond de nouveau."))
+    }
+
+    /// N2 : la maison répond de nouveau ; le retour est proposé, jamais fait d'office.
+    public static func homeExitBack(homeName: String) -> Notice {
+        Notice(subject: .homeExit, role: .closing, title: tr("\(homeName) répond de nouveau"),
+               body: tr("Le trafic sort toujours par le relais. « \(homeExitLabel(homeName: homeName)) » pour y revenir : les connexions ouvertes seront coupées une fois."),
+               offersHomeExit: true)
     }
 
     /// « dans quelques secondes », « dans moins d'une minute », « dans 1 min environ »,

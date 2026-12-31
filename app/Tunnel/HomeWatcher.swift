@@ -28,6 +28,11 @@ final class HomeWatcher {
     /// Rappelé à chaque décision du détecteur, QUEL QUE SOIT le mode : `true` = maison prouvée. Le mode
     /// Voyage s'y suspend (T2 du cadrage du 10/12). Posé avant `start()`, lu sur `queue`.
     var onRecognition: ((Bool) -> Void)?
+    /// Rappelé UNE fois par montée, à la première décision « maison ou pas » (vrai = maison) : le
+    /// mode Voyage demandé attend cette décision pour s'allumer. Sans maison
+    /// reconnaissable dans le profil, la décision (« pas la maison ») tombe au démarrage.
+    var onFirstDecision: ((Bool) -> Void)?
+    private var firstDecisionReported = false
 
     /// La maison du profil de site ; `nil` : aucune, le split reste annoncé (passage par le hub).
     private var home: SiteProfile.Home?
@@ -57,6 +62,7 @@ final class HomeWatcher {
             timer.setEventHandler { [weak self] in self?.tick() }
             timer.resume()
             self.timer = timer
+            reportFirstDecision()
             log.notice("NICE watcher started (mode \(self.mode.rawValue, privacy: .public))")
         }
     }
@@ -114,7 +120,24 @@ final class HomeWatcher {
                 perform(true, new == nil ? Self.noHome : "maison du profil changée : nouvelle preuve") { _ in }
             }
             if let lastPath { pathChanged(lastPath) }
+            reportFirstDecision()
         }
+    }
+
+    /// Rapporte la première décision, une seule fois, après les actions qui l'ont produite
+    /// (`onRecognition` passe donc avant).
+    private func reportFirstDecision() {
+        guard !firstDecisionReported, monitor != nil else { return }
+        let decision: Bool
+        if let detector {
+            guard detector.decided else { return }
+            decision = !detector.splitOn
+        } else {
+            decision = false
+        }
+        firstDecisionReported = true
+        log.notice("NICE first decision: \(decision ? "home" : "away", privacy: .public)")
+        onFirstDecision?(decision)
     }
 
     // MARK: - Observations
@@ -125,6 +148,7 @@ final class HomeWatcher {
         let actions = change(&current)
         detector = current
         run(actions)
+        reportFirstDecision()
     }
 
     private func pathChanged(_ path: NWPath) {
