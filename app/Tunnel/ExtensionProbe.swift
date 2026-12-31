@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — essai de faisabilité de la surveillance app fermée (cadrage
-// du 06/12, X1).
+// X1).
 //
 // Trois questions, posées DE L'INTÉRIEUR de l'extension (autre compte, bac à sable) :
 //   1. voit-elle les interfaces et leur nom lisible (SystemConfiguration) ?

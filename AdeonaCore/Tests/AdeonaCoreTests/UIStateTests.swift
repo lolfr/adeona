@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests de l'état dérivé de l'interface et de l'icône « Barres » (consigne d'interface du 30/11,
+// Tests de l'état dérivé de l'interface et de l'icône « Barres » (consigne d'interface,
 // §3, §4.2, §4.5, §5.2). Aucune vue : des valeurs.
 
 import CoreGraphics
@@ -41,7 +41,7 @@ private let all = [wifi, iphone, ethernet, bluetooth]   // dans l'ordre des inde
     #expect(FallbackOrder(rawValues: ["wifi"]).sorted(all).map(\.name) == ["en0", "en7", "en3", "en8"])
 }
 
-// MARK: - Routeur mobile branché en Ethernet (cadrage du 06/12)
+// MARK: - Routeur mobile branché en Ethernet (cadrage)
 
 @Test func mobileSubnetsParseAndMatch() {
     #expect(MobileSubnets.standard.text == "192.168.10.0/24")
@@ -243,7 +243,7 @@ private let rail = IconShape.filledRect(CGRect(x: 4, y: 13.5, width: 16, height:
     #expect(Array(BarsIcon.shapes(for: state).prefix(2)) == [filled(origins[0], 9, 0.4), filled(origins[1], 9, 1)])
 }
 
-// MARK: - Wi-Fi partagé par l'iPhone (défaut D3 du 08/12)
+// MARK: - Wi-Fi partagé par l'iPhone (défaut D3)
 
 @Test func aWifiThatMacOSCallsExpensiveIsAnIPhoneLink() {
     #expect(InterfaceKind.classify(displayName: "Wi-Fi", bsdName: "en0", ipv4: ["192.0.0.2"], wifiIsExpensive: true) == .iphone)

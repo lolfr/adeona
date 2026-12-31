@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — retour express : quitter le forfait dès qu'une connexion gratuite apparaît.
-// Cadrage du 12/12 (T1-T7,
+// Cadrage (T1-T7,
 // T3 révisé : même preuve qu'un retour ordinaire, resserrée dans le temps).
 //
 // Le retour ordinaire (`ReturnPolicy`) attend 3 tours de mesure sans perte, un toutes les 30 s :

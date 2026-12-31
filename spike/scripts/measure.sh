@@ -84,7 +84,7 @@ $SUDO log stream --style ndjson --predicate "subsystem == \"$SUBSYSTEM\"" > "$OU
 PIDS+=($!)
 
 # 4. tcpdump par interface (optionnel). tcpdump s'arrête quand son interface disparaît (iPhone
-#    débranché : plus rien capturé sur en3 après 12:58 le 30/11) : une boucle le relance chaque
+#    débranché : plus rien capturé sur en3 après cela) : une boucle le relance chaque
 #    seconde, en ajoutant au même fichier. `sudo -n` : jamais d'invite en arrière-plan.
 for IF in "${IFACES[@]}"; do
   : > "$OUT/tcpdump-$IF.log"
@@ -106,7 +106,7 @@ if [[ -n "$SUDO" ]]; then
 fi
 
 # 5. Routes par défaut (scopées comprises, drapeau I) et état des liens, chaque seconde.
-#    Né de la séance 1 du 30/11 : un PIN sur en2 a donné 32 s de « network is unreachable »,
+#    Né de la séance 1 : un PIN sur en2 a donné 32 s de « network is unreachable »,
 #    sans qu'on puisse dire si la route scopée de en2 avait disparu.
 (
   while :; do
@@ -144,7 +144,7 @@ cleanup() {
   for f in "$logs"/monitor-*.csv(N); do
     [[ "$f" -nt "$OUT/start-epoch" ]] && cp "$f" "$OUT/"
   done
-  # Seul un CSV de bascules modifié PENDANT la capture compte : le 30/11, un CSV d'un protocole
+  # Seul un CSV de bascules modifié PENDANT la capture compte : un CSV d'un protocole
   # joué deux heures plus tôt a été repris et le rapport n'avait aucun sens.
   if [[ -z "$SWITCHES" ]]; then
     for f in $(ls -t "$logs"/switches-*.csv 2>/dev/null); do

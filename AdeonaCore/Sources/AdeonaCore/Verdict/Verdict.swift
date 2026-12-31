@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — localisation de panne (F8, CDC §9). Cadrage
-// du 08/12, V1 à V7.
+// V1 à V7.
 //
 // Le verdict est une FONCTION PURE des dernières mesures : où est la panne, en un mot et une
 // phrase. Il informe ; il ne déclenche aucune bascule (§9.2). Deux étages :

@@ -5,9 +5,9 @@ celle qu'on choisit, l'en change sans couper les sessions, et dit où est la pan
 
 Ce document reprend la numérotation du cahier des charges d'origine (« CDC »), non publié, à
 laquelle renvoient les commentaires du code (« CDC §7.4 », « F1 », « D3 »). Les commentaires citent
-aussi des « cadrages » datés (« cadrage du 12/12, T1-T6 ») et une « consigne d'interface du 30/11 »
+aussi des « cadrages » (« cadrage, T1-T6 ») et une « consigne d'interface »
 (dont les §4.x et §5.x ne sont pas ceux du CDC) : des notes de conception internes, non publiées,
-dont le code et ses tests portent les règles. Les « défauts D1 à D7 du 08/12 » sont des anomalies
+dont le code et ses tests portent les règles. Les « défauts D1 à D7 » sont des anomalies
 d'une revue, sans rapport avec les décisions D1 à D16. Il décrit le code **actuel** ; ce qui était
 prévu et n'existe pas est marqué « non réalisé ».
 

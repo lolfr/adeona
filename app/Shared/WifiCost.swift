@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — le réseau Wi-Fi courant est-il « coûteux » pour macOS ? (défaut D3 du 08/12)
+// Adeona — le réseau Wi-Fi courant est-il « coûteux » pour macOS ? (défaut D3)
 //
-// macOS marque ainsi le partage de connexion d'un iPhone rejoint en Wi-Fi (mesuré le 08/12 :
+// macOS marque ainsi le partage de connexion d'un iPhone rejoint en Wi-Fi (mesuré :
 // `NWPath.isExpensive` vrai sur le Wi-Fi seul, tunnel monté, adresse 192.0.0.2). L'app et
 // l'extension s'en servent pour classer ce Wi-Fi « iPhone », donc au forfait
 // (`InterfaceKind.classify`). Lecture seule : rien ici ne décide.
@@ -40,7 +40,7 @@ final class WifiCost: @unchecked Sendable {
     /// `isExpensive` vaut faux PAR DÉFAUT : le partage de l'iPhone passerait pour un Wi-Fi gratuit.
     var isKnown: Bool { connectedSince.withLock { $0 } != nil }
 
-    /// Attend la réponse de macOS sur le Wi-Fi connecté (retour express, cadrage du 12/12 §4).
+    /// Attend la réponse de macOS sur le Wi-Fi connecté (retour express, cadrage §4).
     /// Faux si elle n'est pas venue dans le délai.
     func waitUntilKnown(timeout: Duration) async -> Bool {
         let clock = ContinuousClock()

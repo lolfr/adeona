@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — score des interfaces (CDC F1, cadrage du 01/12).
+// Adeona — score des interfaces (CDC F1, cadrage).
 //
 // Le score dit si une interface JOINT BIEN LE HUB (T1) : latence et perte du chemin vers l'endpoint,
 // mesurées par cette interface. Il ne dit rien du débit (T2) : un lien mobile à 40 ms sans perte
 // vaut le Wi-Fi. Poids de la v1 (0,4 latence, 0,3 perte) sans sa part de débit, donc 4/7 et 3/7 ;
 // seuils de la v1 (30 ms, 250 ms, 20 %).
 //
-// Le RTT varie beaucoup d'un écho à l'autre (20 à 94 ms sur le Wi-Fi en une seconde, mesuré le
-// 01/12) : le score se calcule sur la MÉDIANE d'une fenêtre glissante de 10 minutes (T4).
+// Le RTT varie beaucoup d'un écho à l'autre (20 à 94 ms sur le Wi-Fi en une seconde, mesuré) :
+// le score se calcule sur la MÉDIANE d'une fenêtre glissante de 10 minutes (T4).
 // Valeurs pures : la sonde (app) fournit les tours, datés ; rien ici ne touche au réseau.
 
 import Foundation
@@ -141,7 +141,7 @@ public struct Scoreboard: Sendable, Equatable {
     }
 
     /// Oublie les mesures d'une interface qui vient de disparaître, même entre deux tours : revenue,
-    /// elle refait ses preuves (essai du 12/12 : Wi-Fi coupé 20 s entre deux tours, retour fondé
+    /// elle refait ses preuves (essai : Wi-Fi coupé 20 s entre deux tours, retour fondé
     /// sur deux tours d'AVANT la coupure).
     public mutating func forget(_ interfaceIndex: UInt32) {
         rounds[interfaceIndex] = nil

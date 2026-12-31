@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — notifications macOS : ce qu'elles disent et quand elles se taisent.
-// Cadrage du 12/12 (T1-T6).
+// Cadrage (T1-T6).
 //
 // Trois sujets, une notification affichée au plus par sujet (même identifiant : la suivante
 // REMPLACE la précédente) :
@@ -36,12 +36,12 @@ public struct Notice: Sendable, Equatable {
     public var body: String
     /// Bouton « Revenir maintenant » (T4) : seulement quand une connexion habituelle est là.
     public var offersReturn: Bool
-    /// Urgente (« time sensitive ») : passe les modes Concentration qui l'autorisent (demande du
-    /// 12/12). Seulement ce qui demande d'agir maintenant : un repli AU FORFAIT, le tunnel en panne,
+    /// Urgente (« time sensitive ») : passe les modes Concentration qui l'autorisent (demande).
+    /// Seulement ce qui demande d'agir maintenant : un repli AU FORFAIT, le tunnel en panne,
     /// le relais injoignable. Un retour à la normale, un repli gratuit : non.
     public var urgent: Bool
     /// Ouverture retenue ce délai avant d'être montrée ; une fermeture arrivée entre-temps efface
-    /// les deux (demande du 14/12 : pas d'alerte urgente pour 2 s sans tunnel en changeant de réseau).
+    /// les deux (demande : pas d'alerte urgente pour 2 s sans tunnel en changeant de réseau).
     public var grace: TimeInterval
     /// Bouton « Sortir par la maison » (N2) : la maison répond de nouveau après un repli.
     public var offersHomeExit: Bool
@@ -127,7 +127,7 @@ public enum NoticeText {
                       grace: tunnelDownGrace)
     }
 
-    /// Une panne qui ne dure pas ce délai n'est pas annoncée (demande du 14/12).
+    /// Une panne qui ne dure pas ce délai n'est pas annoncée.
     public static let tunnelDownGrace: TimeInterval = 10
 
     /// N4 : le tunnel passe de nouveau.

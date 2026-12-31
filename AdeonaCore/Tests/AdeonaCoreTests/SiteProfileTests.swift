@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Profil de site (cadrage de publication du 14/12, §6) : lecture du fichier au format wg-quick.
+// Profil de site (cadrage de publication, §6) : lecture du fichier au format wg-quick.
 
 import Foundation
 import Testing
@@ -158,7 +158,7 @@ struct SiteProfileTests {
     var homeOnly = full
     homeOnly.hub = nil
     #expect(SiteProfileText.home(homeOnly).tone == .warning && SiteProfileText.home(homeOnly).text.contains("sans [Hub]"))
-    // Les sections présentes sont comptées (elles valaient toujours 3 avant le 16/12).
+    // Les sections présentes sont comptées (elles valaient toujours 3 auparavant).
     #expect(SiteProfileText.file(exists: true, unreadable: nil, profile: homeOnly, problems: 0) == LineText("✓ Lu, 2 sections sur 3.", .neutral))
     var probesOnly = SiteProfile.empty
     probesOnly.probes = full.probes

@@ -5,7 +5,7 @@ import AdeonaCore
 import SwiftUI
 
 /// Banc d'essai du spike zéro (protocole §13.3, boutons « brut », CSV), gardé tel quel comme
-/// fenêtre de l'app (consigne d'interface du 30/11, §2).
+/// fenêtre de l'app (consigne d'interface, §2).
 struct BenchView: View {
     @Environment(AppModel.self) private var model
     @Environment(SystemExtensionActivator.self) private var sysext
@@ -222,7 +222,7 @@ struct BenchView: View {
         }
     }
 
-    /// Spike « ordre des services » (cadrage trafic direct du 01/12, lot 1) : le geste brut, mesuré.
+    /// Spike « ordre des services » (cadrage trafic direct, lot 1) : le geste brut, mesuré.
     private var directSection: some View {
         Section {
             ForEach(Array(direct.services.enumerated()), id: \.element.id) { position, service in
@@ -243,7 +243,7 @@ struct BenchView: View {
                     Button("brut") {
                         Task { await direct.moveFirst(service, lister: interfaces, journal: journal) }
                     }
-                    .help("Met le service en tête sans pré-vol ni vérification (spike du 30/11)")
+                    .help("Met le service en tête sans pré-vol ni vérification (spike)")
                     .controlSize(.small)
                     .disabled(direct.busy || position == 0 || service.bsdName == nil)
                 }

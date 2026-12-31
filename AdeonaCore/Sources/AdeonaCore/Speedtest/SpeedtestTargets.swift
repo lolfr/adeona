@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — test de débit (F6), lots 1b et 2 (cadrage du 12/12,
+// Adeona — test de débit (F6), lots 1b et 2 (cadrage,
 // §7 et lot 2). Les serveurs vers lesquels on mesure, et la découverte de ceux de Netflix.
 //
 // - Cloudflare (Internet public, lot 1) : `speed.cloudflare.com`, descente et montée.
@@ -8,7 +8,7 @@
 //   pas liée à une interface. Plafond éventuel : `[Hub] SpeedtestCeiling`.
 // - Netflix (lot 1b) : les caches Open Connect que fast.com propose au client. Pas d'API
 //   documentée : la page porte un script, le script porte un jeton, le jeton ouvre l'API qui rend
-//   les serveurs (vérifié le 12/12). Rien n'est écrit en dur hors l'adresse de la page : le jeton
+//   les serveurs. Rien n'est écrit en dur hors l'adresse de la page : le jeton
 //   est relu à chaque test, et si Netflix change sa page, le test le dit sans rien casser d'autre.
 //   Descente seule : fast.com ne sert pas à mesurer la montée.
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — test de débit (F6) : l'exécution (cadrage du 12/12).
+// Adeona — test de débit (F6) : l'exécution (cadrage).
 // Le plan, le calcul, les serveurs, la découverte Netflix et le texte sont dans AdeonaCore
 // (`Speedtest.swift`, `SpeedtestTargets.swift`, testés) ; ce fichier ouvre les connexions.
 //
-// Trois natures (12/12) :
+// Trois natures :
 // - Cloudflare et Netflix : chaque connexion est LIÉE à l'interface choisie (`requiredInterface`),
 //   comme les sondes. On mesure ce lien-là, en direct, même mode Voyage allumé (D-T6, écart noté au
 //   cadrage). La découverte des caches Netflix passe aussi par cette interface : Netflix choisit

@@ -6,7 +6,7 @@ Subject: [PATCH] WireGuardKitGo: rebuild the bridge when Go sources change
 
 The upstream rule for libwg-go-<arch>.a only depends on go.mod, so editing
 api-apple.go or the wireguard-go fork (replace => ../../../wireguard-go)
-left the old library in the extension, silently (2026-11-30: patch 0006
+left the old library in the extension, silently (seen once: patch 0006
 was absent from the extension until a Clean Build Folder). Depend on the
 Go sources of the bridge and of the fork, plus go.sum; test files are
 left out. Without the neighbouring fork, find prints nothing and the rule

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — bascule tunnel gardée (CDC §7.1, cadrage du 30/11) :
+// Adeona — bascule tunnel gardée (CDC §7.1, cadrage) :
 // pré-vol (route + 3 ICMP) → épinglage → vérification (trafic par le tunnel sous 2 s)
 // → commit, ou retour arrière sur l'interface précédente, ou état dégradé.
 //
@@ -32,7 +32,7 @@ public struct SwitchConfig: Sendable, Equatable {
     public var preflightEchoTimeout: Duration
     public var verifyBudget: Duration
 
-    /// Valeurs tranchées le 30/11 (T2 : budget 2 s).
+    /// Valeurs tranchées (T2 : budget 2 s).
     public static let standard = SwitchConfig(
         preflightEchoCount: 3,
         preflightEchoTimeout: .seconds(1),

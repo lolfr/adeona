@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — fenêtre principale, refonte du 12/12 : barre latérale macOS standard, cinq pages.
+// Adeona — fenêtre principale, refonte : barre latérale macOS standard, cinq pages.
 // Les Réglages quittent la barre latérale : ils vivent dans la fenêtre Réglages (⌘,), scène
 // `Settings` de AdeonaApp.
 
@@ -68,7 +68,7 @@ struct MainWindow: View {
 
 /// Agent de barre des menus : l'app n'apparaît dans le Dock et dans ⌘Tab que tant qu'une de ses
 /// fenêtres est ouverte (§2).
-/// Ne fait vivre le contenu d'une scène que lorsqu'elle est affichée (allègement du 15/12).
+/// Ne fait vivre le contenu d'une scène que lorsqu'elle est affichée (allègement).
 /// SwiftUI garde la vue d'une fenêtre fermée et du panneau du menu, et continue de la réévaluer à
 /// chaque changement du modèle : 3,7 % d'un cœur fenêtres fermées. Même signal que DockPresence
 /// (apparition, disparition), éprouvé.

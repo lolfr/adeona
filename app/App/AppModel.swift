@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — source de vérité de l'app (consigne d'interface du 30/11, §2 et §3).
+// Adeona — source de vérité de l'app (consigne d'interface, §2 et §3).
 // Tient les objets du moteur, les fait vivre même sans fenêtre ouverte (l'app est un agent de barre
 // des menus), et expose UN état dérivé, `UIState`, que l'icône, le menu et la fenêtre lisent.
 
@@ -28,7 +28,7 @@ final class AppModel {
     let verdicts = VerdictWatcher()
     /// Canal MQTT vers les sondes (F8, lot 3), en lecture seule.
     let probeChannel = ProbeChannel()
-    /// Notifications macOS (cadrage du 12/12) : bascules, relais, tunnel.
+    /// Notifications macOS (cadrage) : bascules, relais, tunnel.
     @ObservationIgnored let notifier = Notifier()
     /// Rafale du retour express en cours (une seule à la fois).
     @ObservationIgnored private var expressTask: Task<Void, Never>?
@@ -65,7 +65,7 @@ final class AppModel {
         var isRunning: Bool { phase != nil }
     }
 
-    /// Lance un test de débit (CDC F6, cadrage du 12/12). Manuel seulement ; la confirmation d'un
+    /// Lance un test de débit (CDC F6, cadrage). Manuel seulement ; la confirmation d'un
     /// lien au forfait est demandée par la page, avant l'appel.
     /// Cloudflare et Netflix : lié à `info`, en direct. Tunnel : `info` est l'interface qui PORTE le
     /// tunnel (pour le plafond du forfait et le nom), la connexion suit la route du hub.
@@ -95,12 +95,12 @@ final class AppModel {
 
     /// Page de la fenêtre à afficher (« Ouvrir Adeona » → Aperçu, « Réglages… » → Réglages).
     var mainPage: MainPage = .overview
-    /// L'extension chargée n'a pas le numéro de version de l'app (D4 du 08/12) ; `nil` = accord, ou
-    /// pas encore de réponse. Angle mort du 30/11 au 08/12 : une extension restée en version 7.
+    /// L'extension chargée n'a pas le numéro de version de l'app (D4) ; `nil` = accord, ou
+    /// pas encore de réponse. Angle mort vécu : une extension restée en version 7.
     private(set) var extensionMismatch: String?
     /// Lignes d'alerte de l'Aperçu et du menu (cadrage F8, V7) : le verdict quand quelque chose ne
     /// va pas, un retour refusé de moins de 10 minutes (D7), sinon l'avis « connexion de secours »
-    /// après un repli automatique (12/12). Vide quand tout va bien.
+    /// après un repli automatique. Vide quand tout va bien.
     var troubleLines: [LineText] {
         var lines: [LineText] = []
         // L'extension : un rappel qu'on ne peut pas manquer, dans le menu comme dans l'Aperçu.
@@ -120,14 +120,14 @@ final class AppModel {
             lines.append(VerdictText.refusedReturn(targetName: name, carrierName: interfaceName(carrier)))
         } else if surveillance.mode == .follow, let backup = surveillance.backup,
                   tunnel.lastStatus?.boundIfIndex == backup.carrier {
-            // Repli automatique pas encore défait (demande du 12/12) : dire comment on en revient.
+            // Repli automatique pas encore défait : dire comment on en revient.
             let info = interfaces.infos.first { $0.index == backup.carrier }
             lines.append(PlainText.backupNotice(carrierName: info?.displayName, metered: info?.kind.isMetered ?? false))
         }
         return lines
     }
 
-    /// Mode Voyage, vu de l'app (cadrage du 10/12).
+    /// Mode Voyage, vu de l'app (cadrage).
     private(set) var voyagePhase: VoyagePhase = .off
     /// Dernier essai d'allumage (portail ou extension) : les nouveaux essais sont espacés de 15 s.
     @ObservationIgnored private var voyageLastTry: Date?
@@ -341,7 +341,7 @@ final class AppModel {
         Task { await self.bootstrap() }
     }
 
-    /// État dérivé, GARDÉ (allègement du 15/12) : calculé une fois quand une de ses sources change,
+    /// État dérivé, GARDÉ (allègement) : calculé une fois quand une de ses sources change,
     /// publié seulement s'il diffère. Avant, chaque vue le recalculait à chaque lecture, et
     /// `tunnel.lastStatus`, réécrit toutes les 2 s (compteurs d'octets), redessinait tout ce qui le
     /// lisait : 3,7 % d'un cœur fenêtres fermées. Avant le premier calcul suivi, lu en direct.
@@ -415,7 +415,7 @@ final class AppModel {
     /// Identifiant du site de la maison dans les sujets des sondes (`[Probes] HomeSite`).
     var probeHomeSite: String { SiteProfileStore.shared.profile.probes?.homeSite ?? ProbeTargets.defaultHomeSite }
 
-    /// Nom affiché de la maison (réglage du 16/12, décision T6) : « Maison » tant qu'il est vide.
+    /// Nom affiché de la maison (réglage, décision T6) : « Maison » tant qu'il est vide.
     var homeName: String {
         let name = prefs.homeName.trimmingCharacters(in: .whitespacesAndNewlines)
         // Défaut traduit (I8) : « Maison », « Home » en anglais ; le réglage de l'utilisateur prime.
@@ -444,7 +444,7 @@ final class AppModel {
         return interfaces.infos.first { $0.index == index }?.displayName
     }
 
-    // MARK: - Trafic direct (consigne §5.7, cadrage du 01/12)
+    // MARK: - Trafic direct (consigne §5.7, cadrage)
 
     /// Interfaces vers lesquelles le trafic direct peut basculer : utilisables, pas déjà principales,
     /// et connues de macOS comme service réseau (c'est le service qu'on met en tête).
@@ -494,7 +494,7 @@ final class AppModel {
         var report = await guardian.switchTo(request) { [weak self] phase in
             self?.directConfirm?.phase = phase
         }
-        // Essai du 02/12 au soir : iPhone tout juste branché, refus au pré-vol (« aucune cible
+        // Essai : iPhone tout juste branché, refus au pré-vol (« aucune cible
         // publique ne répond ») puis succès 20 s plus tard. Ce refus-là est retenté UNE fois après
         // 5 s ; rien n'a encore été modifié à ce stade, l'ordre des services est intact.
         if report.outcome == .refused, report.reason.contains("aucune cible publique ne répond") {
@@ -529,7 +529,7 @@ final class AppModel {
     }
 
     /// « Activer » l'extension système. Quand macOS la remplace par une version plus récente, il
-    /// coupe le tunnel et rien ne le remontait (D4, trois fois le 08/12). S'il était monté et qu'il
+    /// coupe le tunnel et rien ne le remontait (D4, plusieurs fois). S'il était monté et qu'il
     /// tombe dans les 15 s qui suivent, il est remonté une fois, sur la dernière porteuse connue.
     func activateExtension(force: Bool = true) async {
         let wasRunning = tunnel.isRunning
@@ -574,14 +574,14 @@ final class AppModel {
         }
     }
 
-    /// Bascule gardée du tunnel vers une interface, sans confirmation (décision du 30/11).
+    /// Bascule gardée du tunnel vers une interface, sans confirmation.
     func switchTunnel(to index: UInt32) async {
         guard tunnel.switchPhase == nil, let target = interfaces.interfaces.first(where: { $0.index == index }) else { return }
         let previousName = state.carrier?.displayName
         switchResult = nil
         surveillance.noteManualChoice()
         guard var report = await GuardedSwitch.run(to: target, tunnel: tunnel, journal: journal, surveillance: surveillance) else { return }
-        // Terrain du 02/12 (T5) : un iPhone tout juste branché ne répond pas avant une vingtaine de
+        // Terrain (T5) : un iPhone tout juste branché ne répond pas avant une vingtaine de
         // secondes. Sur un clic, un refus « échos sans réponse » est retenté UNE fois après 3 s avant
         // d'être affiché. Le repli automatique, lui, ne retente pas : il doit rester rapide.
         if report.outcome == .refused, report.reason.contains("échos sans réponse") {
@@ -634,7 +634,7 @@ final class AppModel {
         await recoverInterruptedDirectSwitch()
         await tunnel.load()
         await tunnel.applySiteProfile(site.profile)
-        // Au lancement, l'extension est vérifiée d'elle-même (demande du 16/12) : remplacée si sa
+        // Au lancement, l'extension est vérifiée d'elle-même : remplacée si sa
         // version diffère de celle de l'app (le tunnel est remonté), gardée sinon. Avant, il fallait
         // penser à cliquer « Activer » après chaque installation.
         Task { await self.activateExtension(force: false) }
@@ -668,7 +668,7 @@ final class AppModel {
     }
 
     /// Une bascule du trafic direct interrompue (app arrêtée avant la fin de la vérification) laisse
-    /// l'ordre précédent noté sur disque : on le restaure, et on le dit (cadrage du 01/12, T4).
+    /// l'ordre précédent noté sur disque : on le restaure, et on le dit (cadrage, T4).
     private func recoverInterruptedDirectSwitch() async {
         let guardian = DirectSwitching.makeGuard(reach: NWReachProbe(), tunnel: nil, journal: journal)
         switch await guardian.recoverInterrupted() {
@@ -797,7 +797,7 @@ final class AppModel {
         return interfaces.infos.first { $0.index == index }?.kind.isMetered ?? false
     }
 
-    /// Ce que la surveillance fait en notifications (cadrage du 12/12, N1-N4).
+    /// Ce que la surveillance fait en notifications (cadrage, N1-N4).
     private func notify(_ event: MonitorEvent) {
         let enabled = prefs.notifications
         switch event {
@@ -886,7 +886,7 @@ final class AppModel {
     }
 
     /// Le coût du Wi-Fi connecté, au journal, une fois par réseau rejoint et à chaque changement
-    /// (demande du 14/12 : le classement « iPhone · au forfait » ne se voyait que dans Connexions).
+    /// (demande : le classement « iPhone · au forfait » ne se voyait que dans Connexions).
     /// Rien tant que macOS n'a pas répondu : avant, « non coûteux » n'est qu'une valeur par défaut.
     private func logWifiCost() {
         guard let wifi = interfaces.infos.first(where: { InterfaceKind.isWifi(displayName: $0.displayName) }),
@@ -902,7 +902,7 @@ final class AppModel {
             : "Wi-Fi : réseau ordinaire, non coûteux · classé \(wifi.kind.label)")
     }
 
-    /// Retour express (cadrage du 12/12) : 3 tours de mesure à 5 s de la connexion apparue, la
+    /// Retour express (cadrage) : 3 tours de mesure à 5 s de la connexion apparue, la
     /// question du retour posée après chacun. Une perte rend la main au rythme normal (30 s).
     private func expressReturn(to candidate: InterfaceInfo, from carrier: UInt32, host: String) async {
         var target = candidate
@@ -965,7 +965,7 @@ final class AppModel {
             return false
         }
         // Mesures propres mais retour retenu (anti-rebond après des coupures répétées, ou choix à la
-        // main) : le dire, sinon la rafale s'arrête sans trace (essai du 14/12, 16:00).
+        // main) : le dire, sinon la rafale s'arrête sans trace (constaté à l'essai).
         if !attempted, series.clean == ExpressReturn.rounds, let expected = surveillance.expectedReturn(carrier: carrier) {
             journal.log("retour express : \(measured) mesures sans perte, retour retenu par l'anti-rebond "
                         + "(coupures répétées) · \(NoticeText.delay(expected.seconds))")
@@ -1074,12 +1074,12 @@ final class Preferences {
     }
 
     /// Ordre de repli : celui de la surveillance, du menu et de l'icône. `completed` : un ordre
-    /// enregistré avant le 06/12 reçoit la famille « routeur mobile » en dernier, sans être modifié.
+    /// enregistré avant l'arrivée de cette famille reçoit la famille « routeur mobile » en dernier, sans être modifié.
     var fallbackOrder: FallbackOrder = FallbackOrder(rawValues: UserDefaults.standard.stringArray(forKey: "fallbackOrder")).completed {
         didSet { UserDefaults.standard.set(fallbackOrder.rawValues, forKey: "fallbackOrder") }
     }
 
-    /// Réseaux des routeurs mobiles branchés en Ethernet, tels que saisis (cadrage du 06/12, T3 :
+    /// Réseaux des routeurs mobiles branchés en Ethernet, tels que saisis (cadrage, T3 :
     /// `192.168.10.0/24` au départ). Vide = aucun, tout lien filaire est un Ethernet ordinaire.
     var mobileSubnetsText: String = UserDefaults.standard.string(forKey: "mobileSubnets") ?? MobileSubnets.standardText {
         didSet { UserDefaults.standard.set(mobileSubnetsText, forKey: "mobileSubnets") }
@@ -1087,7 +1087,7 @@ final class Preferences {
 
     var mobileSubnets: MobileSubnets { MobileSubnets(text: mobileSubnetsText) }
 
-    /// Notifications macOS (cadrage du 12/12, T2) : activées par défaut.
+    /// Notifications macOS (cadrage, T2) : activées par défaut.
     var notifications: Bool = (UserDefaults.standard.object(forKey: "notifications") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(notifications, forKey: "notifications") }
     }

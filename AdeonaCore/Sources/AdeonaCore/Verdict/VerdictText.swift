@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — localisation de panne (F8), lot 4 : ce qui s'affiche. Cadrage
-// du 08/12, V7 : une ligne dans l'Aperçu et le
+// V7 : une ligne dans l'Aperçu et le
 // menu, visible seulement quand quelque chose ne va pas ; « rien » ne s'affiche pas.
-// Le glyphe d'abord (✕ ◎ ◉), la couleur en second (consigne du 30/11, §7).
+// Le glyphe d'abord (✕ ◎ ◉), la couleur en second (consigne, §7).
 
 import Foundation
 
@@ -17,8 +17,8 @@ public enum VerdictText {
         return LineText(tr("✕ Panne · \(verdict.place.label.uppercased()) · \(verdict.sentence)"), .bad)
     }
 
-    /// Un retour automatique vers une interface mieux classée vient d'être refusé (défaut D7 du
-    /// 08/12 : derrière le portail du Starbucks, le Wi-Fi était boudé sans que l'écran dise pourquoi).
+    /// Un retour automatique vers une interface mieux classée vient d'être refusé (défaut D7
+    /// derrière un portail captif, le Wi-Fi était boudé sans que l'écran dise pourquoi).
     public static func refusedReturn(targetName: String, carrierName: String?) -> LineText {
         LineText(tr("◎ \(targetName) ne sort pas encore · le tunnel reste sur \(carrierName ?? tr("le lien actuel"))"), .warning)
     }

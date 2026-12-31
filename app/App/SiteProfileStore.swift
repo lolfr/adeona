@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — le profil de site, lu par l'app (cadrage de publication du 14/12, T4, lot 1b).
+// Adeona — le profil de site, lu par l'app (cadrage de publication, T4, lot 1b).
 //
 // Les valeurs propres à une installation (réseau de la maison, hub, sondes) vivent dans UN fichier,
 // `~/Library/Application Support/Adeona/profile.conf`, hors du dépôt. L'app est sa seule lectrice :

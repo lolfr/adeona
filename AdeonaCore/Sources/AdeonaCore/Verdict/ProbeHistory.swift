@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — historique des sites (F8 lot 5, lot 3 : l'affichage). Cadrage
-// du 09/12, S6 et croquis C1 à C4.
+// S6 et croquis C1 à C4.
 //
 // Le service d'historique des sondes publie en messages
 // RETENUS, par cible et par période, un résumé et une série :

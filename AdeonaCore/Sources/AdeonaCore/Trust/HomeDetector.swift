@@ -6,13 +6,13 @@
 // lancer une preuve, annoncer ou retirer les préfixes du split. Tout est daté par l'appelant, ce qui
 // rend la logique testable sans attendre.
 //
-// Règles (cadrage du 30/11, T2, T3, T5) :
+// Règles (cadrage, T2, T3, T5) :
 // - candidate = interface physique portant une adresse IPv4 du réseau de la maison ;
 // - preuve = connexion TLS vers le broker par CETTE interface, certificat valide pour le nom
 //   attendu (faite par l'appelant) ;
 // - asymétrie : retirer le split exige une preuve réussie PUIS `stableSeconds` sans changement ;
 //   le moindre doute (plus de candidate, candidate différente, preuve échouée) le rétablit aussitôt ;
-//   une seule tolérance, décidée le 02/12 : un dépassement de délai isolé est retenté une fois
+//   une seule tolérance : un dépassement de délai isolé est retenté une fois
 //   (voir `proofResult`) ;
 // - contrôle périodique toutes les `recheckSeconds`, et à chaque événement de chemin.
 //
@@ -95,10 +95,10 @@ public struct HomeDetector: Sendable {
 
     /// Résultat d'une preuve. Ignoré s'il concerne une candidate qui n'est plus la bonne.
     ///
-    /// `inconclusive` : la preuve n'a pas ÉCHOUÉ, elle n'a pas ABOUTI à temps (délai dépassé). Mesuré
-    /// le 02/12 : un Mac occupé à compiler dépasse les 2 s alors que la poignée TLS en prend 0,01 au
+    /// `inconclusive` : la preuve n'a pas ÉCHOUÉ, elle n'a pas ABOUTI à temps (délai dépassé). Mesuré :
+    /// un Mac occupé à compiler dépasse les 2 s alors que la poignée TLS en prend 0,01 au
     /// repos, et chaque dépassement renvoyait les routes par le hub pour une dizaine de secondes (9
-    /// fois dans la journée). Choix du 02/12 : le PREMIER dépassement, split retiré,
+    /// fois dans la journée). Choix : le PREMIER dépassement, split retiré,
     /// relance une preuve au lieu de rétablir le hub ; le second de suite le rétablit. Un échec
     /// franc (certificat refusé, connexion refusée, interface absente) reste sanctionné aussitôt.
     /// Coût assumé : jusqu'à 2 s de plus en direct en cas de doute réel.

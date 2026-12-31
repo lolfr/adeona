@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — icône de barre des menus, style « Glyphes » (consigne d'interface du 30/11, §4.4).
+// Adeona — icône de barre des menus, style « Glyphes » (consigne d'interface, §4.4).
 // Un glyphe de sévérité par interface, les mêmes que dans le menu (◉ ◎ ○ ◌ ✕ ·), et un rail sous
 // celle qui porte le tunnel. Cadre 24 × 16 pt, origine en haut à gauche.
 //

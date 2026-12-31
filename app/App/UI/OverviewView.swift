@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — page Aperçu, refonte du 12/12 : une phrase d'état, trois tuiles, les connexions,
+// Adeona — page Aperçu, refonte : une phrase d'état, trois tuiles, les connexions,
 // le comportement en cas de panne, l'activité récente. Les détails techniques sont dans les pages
 // Connexions et Tunnel. Les commandes sont liées au même modèle que le menu : elles restent
 // synchronisées. Textes : AdeonaCore (`PlainText`, testé). Jamais de donnée factice.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — réglages, section « Tunnel WireGuard » (consigne du 30/11, §6.4).
+// Adeona — réglages, section « Tunnel WireGuard » (consigne, §6.4).
 // Le formulaire et l'éditeur de texte écrivent la même configuration wg-quick, sans perte :
 // `WgQuickDocument` (AdeonaCore) garde chaque ligne, `TunnelForm` ne réécrit que ce qui change.
 // La configuration ne se modifie que tunnel arrêté.

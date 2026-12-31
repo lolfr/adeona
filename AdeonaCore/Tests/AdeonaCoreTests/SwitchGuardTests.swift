@@ -109,7 +109,7 @@ struct SwitchGuardTests {
         #expect(report.rollbackMs != nil)
     }
 
-    /// Le cas du 30/11 : épinglage accepté sans effet, le trafic revient par l'ancienne interface.
+    /// Le cas : épinglage accepté sans effet, le trafic revient par l'ancienne interface.
     @Test func rolledBackWhenTrafficComesBackThroughWrongInterface() async {
         let tunnel = FakeTunnel()
         let (guardian, _) = makeGuard(verify: [.wrongInterface, .ok(ms: 30)], tunnel: tunnel)
@@ -185,7 +185,7 @@ struct TunnelEchoVerifierTests {
         #expect(result == .noReply)
         // Vraie horloge : les échos sont prévus à 0, 100… 400 ms, et ceux qu'une machine lente
         // n'a pas lancés avant la fin du budget ne partent pas (4 vus en local, 2 sur la CI de
-        // GitHub, le 17/12). Ce qui compte : au moins un, jamais plus que prévu, budget tenu.
+        // GitHub). Ce qui compte : au moins un, jamais plus que prévu, budget tenu.
         #expect((1...5).contains(echo.calls.count))
         #expect(ContinuousClock.now - start < .seconds(2))
     }

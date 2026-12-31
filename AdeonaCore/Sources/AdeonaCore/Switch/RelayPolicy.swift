@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — relais de la surveillance quand l'app se tait (cadrage du 06/12, X2 à X5).
+// Adeona — relais de la surveillance quand l'app se tait (cadrage, X2 à X5).
 //
 // L'app surveille le tunnel tant qu'elle vit, et le dit à l'extension par un battement toutes les
 // 10 s. Sans battement depuis 30 s (X3), l'extension surveille à sa place : relance sur place,

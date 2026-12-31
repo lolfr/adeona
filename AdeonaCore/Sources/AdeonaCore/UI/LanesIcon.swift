@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — icône de barre des menus, style « Voies » (consigne d'interface du 30/11, §4.3).
+// Adeona — icône de barre des menus, style « Voies » (consigne d'interface, §4.3).
 // Les routes convergent vers un nœud qui représente le hub. Ce style ne montre pas le score ; il
 // est limité aux trois premières interfaces de l'ordre de repli. Cadre 24 × 16 pt, origine en
 // haut à gauche.

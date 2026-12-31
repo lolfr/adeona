@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — ligne « Trafic direct » du menu et son confirmateur (consigne du 30/11, §5.7 ;
-// cadrage du 01/12, lot 3). Le geste change l'adresse externe du Mac : il ne part jamais seul, et
+// Adeona — ligne « Trafic direct » du menu et son confirmateur (consigne, §5.7 ;
+// cadrage, lot 3). Le geste change l'adresse externe du Mac : il ne part jamais seul, et
 // le confirmateur nomme les deux régimes (tunnel sans coupure ; trafic direct pour les NOUVELLES
-// connexions, les anciennes restant sur l'ancien lien tant qu'il est branché — mesuré le 30/11).
+// connexions, les anciennes restant sur l'ancien lien tant qu'il est branché — mesuré).
 // Textes et règles : AdeonaCore (`DirectText`, testé).
 
 import AdeonaCore

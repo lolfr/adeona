@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Relais de la surveillance app fermée (cadrage du 06/12) : qui a la main, avec quels réglages.
+// Relais de la surveillance app fermée (cadrage) : qui a la main, avec quels réglages.
 
 import Foundation
 import Testing

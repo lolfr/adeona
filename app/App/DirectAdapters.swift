@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — bascule gardée du trafic direct, côté app (cadrage du 01/12, lot 2).
+// Adeona — bascule gardée du trafic direct, côté app (cadrage, lot 2).
 // La séquence vit dans AdeonaCore (`DirectSwitchGuard`, testée) ; ce fichier fournit les vraies
 // sondes : connexion TCP par une interface donnée, ordre des services de macOS, ordre précédent
 // noté sur disque, et bascule du tunnel par le chemin habituel.

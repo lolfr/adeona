@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — vocabulaire grand public de la fenêtre et du menu (refonte d'interface du 12/12).
+// Adeona — vocabulaire grand public de la fenêtre et du menu (refonte d'interface).
 // Les textes de `MenuText`, `VerdictText` et `VoyageText` restent ceux du moteur et du journal ;
 // ceux-ci les reformulent pour quelqu'un qui ne connaît ni le hub ni le RTT.
 // Lexique : hub → relais · score → qualité · RTT → temps de réponse · porteuse → connexion
@@ -157,7 +157,7 @@ public enum PlainText {
     /// Le tunnel vient de se replier seul sur une connexion de secours (mode Automatique) : dire
     /// que le retour se fera seul, mais pas tout de suite, et qu'on peut le faire soi-même.
     /// Le retour attend trois mesures sans perte de la connexion habituelle, 30 s chacune
-    /// (`ReturnPolicy`) : 1 min 30 mesurée le 02/12, d'où « une à deux minutes ».
+    /// (`ReturnPolicy`) : 1 min 30 mesurée, d'où « une à deux minutes ».
     public static func backupNotice(carrierName: String?, metered: Bool) -> LineText {
         let cost = metered ? tr(", au forfait") : ""
         let head = carrierName.map { tr("◎ Connexion de secours : « \($0) »\(cost)") } ?? tr("◎ Connexion de secours en service\(cost)")

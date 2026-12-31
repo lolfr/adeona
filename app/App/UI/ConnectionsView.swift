@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — page Connexions (refonte du 12/12) : la liste des interfaces à gauche, la fiche
+// Adeona — page Connexions : la liste des interfaces à gauche, la fiche
 // de celle qui est choisie à droite, en trois onglets. Résumé en clair ; Historique (ses
 // événements) ; Détails techniques (nom BSD, adresses, score, médiane, gigue).
 

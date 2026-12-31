@@ -179,9 +179,9 @@ struct TunnelMonitorTests {
         #expect(r.events.last == .recovered(by: "sonde"))
     }
 
-    // MARK: - État dégradé : le repli est retenté (défaut D1 du 08/12)
+    // MARK: - État dégradé : le repli est retenté (défaut D1)
 
-    /// Réveil au Starbucks : aucun repli prêt à l'instant de la panne, l'iPhone arrive juste après.
+    /// Réveil hors de la maison : aucun repli prêt à l'instant de la panne, l'iPhone arrive juste après.
     @Test func degradedSwitchesAsSoonAsAFallbackAppears() async {
         let r = rig(echo: [], verify: [.noReply], mode: .follow, current: 5, candidates: [])
         r.echo.fallback = nil
@@ -358,7 +358,7 @@ struct TunnelMonitorTests {
         #expect(ContinuousClock.now - started < .seconds(5))
     }
 
-    /// Banc du 30/11 : un écho perdu dure 1,5 s ; l'intervalle se compte d'un départ à l'autre.
+    /// Banc : un écho perdu dure 1,5 s ; l'intervalle se compte d'un départ à l'autre.
     @Test func intervalCountsFromProbeStart() {
         #expect(TunnelMonitor.remainingDelay(.seconds(2), elapsed: .milliseconds(1500)) == .milliseconds(500))
         #expect(TunnelMonitor.remainingDelay(.seconds(2), elapsed: .milliseconds(40)) == .milliseconds(1960))
@@ -379,9 +379,9 @@ struct TunnelMonitorTests {
         #expect(r.monitor.health == .healthy)
     }
 
-    // MARK: - Interface porteuse disparue (essai de terrain du 02/12, T2 et T3)
+    // MARK: - Interface porteuse disparue (essai de terrain, T2 et T3)
 
-    /// Terrain du 02/12 : Wi-Fi coupé, 3 s perdues dans une relance qui ne pouvait pas aboutir.
+    /// Terrain : Wi-Fi coupé, 3 s perdues dans une relance qui ne pouvait pas aboutir.
     @Test func goneCarrierSkipsRebindAndSwitches() async {
         let r = rig(echo: [nil, nil, nil], mode: .follow, current: 5, candidates: [16])
         r.interfaces.gone = [5]
@@ -449,7 +449,7 @@ struct TunnelMonitorTests {
         #expect(r.switcher.calls.isEmpty)
     }
 
-    // MARK: - Retour vers l'interface préférée (cadrage du 02/12, lot 2a)
+    // MARK: - Retour vers l'interface préférée (cadrage, lot 2a)
 
     @MainActor
     final class FakeReturner: TunnelReturning {
@@ -482,7 +482,7 @@ struct TunnelMonitorTests {
         #expect(r.monitor.health == .healthy)
     }
 
-    /// Retour express (12/12) : la question est posée tout de suite, pas au 5ᵉ tour sain.
+    /// Retour express : la question est posée tout de suite, pas au 5ᵉ tour sain.
     @Test func expressReturnAsksAtOnce() async {
         let r = rig(echo: [], mode: .follow, current: 16, candidates: [5])
         let returner = FakeReturner()

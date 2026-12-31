@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Tests des styles d'icône « Voies » et « Glyphes » sur les six états de référence
-// (consigne d'interface du 30/11, §4.3, §4.4, §4.5). Les « Barres » sont dans UIStateTests.
+// (consigne d'interface, §4.3, §4.4, §4.5). Les « Barres » sont dans UIStateTests.
 
 import CoreGraphics
 import Testing

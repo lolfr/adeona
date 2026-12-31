@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests des libellés et règles du menu (consigne d'interface du 30/11, §5.3 à §5.6).
+// Tests des libellés et règles du menu (consigne d'interface, §5.3 à §5.6).
 
 import Testing
 @testable import AdeonaCore

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — relais de la surveillance du tunnel quand l'app se tait (cadrage du 06/12,
+// Adeona — relais de la surveillance du tunnel quand l'app se tait (cadrage,
 // architecture B, X2 à X5).
 //
 // L'app surveille tant qu'elle vit et bat toutes les 10 s. Après 30 s sans battement, cette boucle
@@ -8,7 +8,7 @@
 // automatique (il a besoin du score de l'app), pas de statistiques (X5 : en trou). Au premier
 // battement elle finit son tour en cours, puis se tait.
 //
-// Ce que l'essai du 08/12 a établi, et dont ce fichier dépend :
+// Ce que l'essai a établi, et dont ce fichier dépend :
 //   - un écho vers le hub NON lié n'entre pas dans le tunnel depuis l'extension (sans réponse),
 //     le même écho LIÉ À utun répond : ici, tout écho « par le tunnel » est lié à utun ;
 //   - un écho lié à une interface physique répond ;
@@ -58,7 +58,7 @@ final class RelayWatcher {
 
     func start() {
         guard task == nil else { return }
-        // Éveillé maintenant : à la panne, la réponse de macOS doit déjà être là (D3 du 08/12).
+        // Éveillé maintenant : à la panne, la réponse de macOS doit déjà être là (D3).
         _ = WifiCost.shared
         log.notice("RELAY armed: takes over after \(Int(RelayPolicy.silence)) s without a heartbeat")
         task = Task { [weak self] in await self?.loop() }
@@ -150,7 +150,7 @@ final class RelayWatcher {
 
 // MARK: - Adaptateurs
 
-/// Écho « par le tunnel » depuis l'extension : lié à l'interface utun (essai du 08/12, voir en
+/// Écho « par le tunnel » depuis l'extension : lié à l'interface utun (essai, voir en
 /// tête). Un écho demandé par une interface précise (pré-vol d'une bascule) passe tel quel.
 @MainActor
 private final class TunnelBoundEcho: EchoProbing {

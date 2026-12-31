@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — libellés et règles du menu (consigne d'interface du 30/11, §5).
+// Adeona — libellés et règles du menu (consigne d'interface, §5).
 // Fonctions pures : le choix d'un texte et de son ton ne dépend d'aucune vue, et se teste.
 // Le ton ne porte jamais seul une information (§7) : chaque texte se suffit.
 

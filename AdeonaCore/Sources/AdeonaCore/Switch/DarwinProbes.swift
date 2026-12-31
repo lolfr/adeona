@@ -23,8 +23,8 @@ struct SocketAddress {
         // l'interface principale est sur un réseau IPv6 seul avec NAT64 (partage d'un iPhone),
         // getaddrinfo fabrique une adresse IPv6 de traduction à partir d'une IPv4 littérale ; une
         // sonde liée à une AUTRE interface vise alors une adresse que seul ce réseau sait traduire.
-        // Cause probable des refus du retour au Wi-Fi : « pas de route » le 30/11 (Wi-Fi sans
-        // IPv6), « 3 échos sans réponse » le 02/12 (Wi-Fi avec IPv6).
+        // Cause probable des refus du retour au Wi-Fi : « pas de route » (Wi-Fi sans
+        // IPv6), « 3 échos sans réponse » (Wi-Fi avec IPv6).
         if let literal = SocketAddress(literal: host, port: port) {
             self = literal
             return

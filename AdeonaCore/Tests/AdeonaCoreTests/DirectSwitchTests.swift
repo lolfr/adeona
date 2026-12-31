@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests de la bascule gardée du trafic direct (cadrage du 01/12, lot 2) : sondes factices, aucun
+// Tests de la bascule gardée du trafic direct (cadrage, lot 2) : sondes factices, aucun
 // accès au réseau ni aux préférences de macOS.
 
 import Testing

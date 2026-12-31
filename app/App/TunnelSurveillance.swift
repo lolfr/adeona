@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — surveillance continue du tunnel dans le spike (CDC §7.2, cadrage du 30/11).
+// Adeona — surveillance continue du tunnel dans le spike (CDC §7.2, cadrage).
 // La logique vit dans AdeonaCore (TunnelMonitor) ; ce fichier la relie à l'extension, au garde,
 // à la liste des interfaces, au journal et à un CSV d'événements pour le banc.
 
@@ -27,8 +27,8 @@ final class TunnelRebindAdapter: TunnelRebinding {
 }
 
 /// Excuse un écho perdu quand les routes du tunnel viennent de changer (retrait ou annonce du split,
-/// §7.4). Fenêtre de 3 s : le délai d'expiration de l'écho (1,5 s) plus la perturbation mesurée le
-/// 30/11 (un écho manqué 1 s après un retrait). Le message à l'extension est local : il aboutit même
+/// §7.4). Fenêtre de 3 s : le délai d'expiration de l'écho (1,5 s) plus la perturbation mesurée
+/// (un écho manqué 1 s après un retrait). Le message à l'extension est local : il aboutit même
 /// si le tunnel est en panne, et un tunnel réellement tombé n'est excusé que pendant ces 3 s.
 @MainActor
 final class RouteChangeExcuser: MissExcusing {
@@ -95,7 +95,7 @@ final class SpikeMonitorInterfaces: MonitorInterfaces {
     }
 }
 
-/// Retour automatique vers l'interface préférée (cadrage du 02/12, lot 2a) : la règle vit dans
+/// Retour automatique vers l'interface préférée (cadrage, lot 2a) : la règle vit dans
 /// AdeonaCore (`ReturnPolicy`, testée) ; ici, les interfaces, l'ordre et les mesures du score.
 @MainActor
 final class ReturnAdapter: TunnelReturning {
@@ -130,7 +130,7 @@ final class ReturnAdapter: TunnelReturning {
                               nextRoundIn: nextRoundIn(), expressRounds: expressRounds, now: Date())
     }
 
-    /// Panne constatée par l'extension pendant un silence de l'app, à son heure réelle (D2 du 08/12).
+    /// Panne constatée par l'extension pendant un silence de l'app, à son heure réelle (D2).
     func outageHappened(at date: Date) {
         policy.noteOutage(now: date)
     }
@@ -163,7 +163,7 @@ final class ReturnAdapter: TunnelReturning {
 @Observable
 @MainActor
 final class TunnelSurveillance {
-    /// Mode de bascule, mémorisé d'un lancement à l'autre (consigne du 30/11, §3).
+    /// Mode de bascule, mémorisé d'un lancement à l'autre (consigne, §3).
     var mode: MonitorMode = MonitorMode(rawValue: UserDefaults.standard.string(forKey: "monitorMode") ?? "") ?? .manual {
         didSet {
             monitor?.mode = mode
@@ -192,14 +192,14 @@ final class TunnelSurveillance {
     private(set) var lastEventShown = ""
     private(set) var logURL: URL?
 
-    /// Dernier retour automatique refusé vers une interface mieux classée (D7 du 08/12) : l'Aperçu
+    /// Dernier retour automatique refusé vers une interface mieux classée (D7) : l'Aperçu
     /// dit pourquoi elle est boudée. Effacé dès qu'un retour aboutit, qu'une panne survient, que le
     /// mode change ou que la surveillance s'arrête.
     private(set) var refusedReturn: RefusedReturn?
 
     /// Le tunnel s'est replié seul sur une connexion de secours et n'en est pas encore revenu :
-    /// l'Aperçu et le menu disent que le retour se fera seul en une à deux minutes, ou à la main
-    /// (demande du 12/12). Effacé au retour réussi vers une connexion qui n'est pas au forfait, au
+    /// l'Aperçu et le menu disent que le retour se fera seul en une à deux minutes, ou à la main.
+    /// Effacé au retour réussi vers une connexion qui n'est pas au forfait, au
     /// choix manuel, au changement de mode et à l'arrêt. Limite : un repli fait par l'extension app fermée (relais) ne le pose pas.
     private(set) var backup: Backup?
 
@@ -216,7 +216,7 @@ final class TunnelSurveillance {
 
     private var monitor: TunnelMonitor?
     private var task: Task<Void, Never>?
-    /// Prévient quand les interfaces du système changent (T3 du 02/12) : si celle qui porte le
+    /// Prévient quand les interfaces du système changent (T3) : si celle qui porte le
     /// tunnel a disparu, la surveillance replie sans attendre trois échos perdus.
     private var pathWatcher: NWPathMonitor?
     private var returner: ReturnAdapter?
@@ -227,7 +227,7 @@ final class TunnelSurveillance {
     /// Heure du dernier retour (ou apparition) d'interface en état dégradé : le journal dit, au
     /// rétablissement, combien de temps la reprise a pris depuis.
     private var interfaceBackAt: Date?
-    /// Dernier battement envoyé à l'extension (relais app fermée, cadrage du 06/12). Horloge qui
+    /// Dernier battement envoyé à l'extension (relais app fermée, cadrage). Horloge qui
     /// compte la veille : au réveil du Mac, le premier tic bat tout de suite.
     private var lastBeat: ContinuousClock.Instant?
     /// Panne récente rapportée par le relais avant que la surveillance ait démarré (au lancement de
@@ -242,17 +242,17 @@ final class TunnelSurveillance {
     /// Délai avant le prochain tour de mesure du score, pour estimer le retour.
     @ObservationIgnored var nextRoundIn: () -> TimeInterval? = { nil }
     /// L'interface est-elle au forfait ? Un retour vers une connexion au forfait (mieux classée dans
-    /// l'ordre, essai du 15/12 : routeur → partage de l'iPhone) laisse le tunnel EN SECOURS.
+    /// l'ordre, essai : routeur → partage de l'iPhone) laisse le tunnel EN SECOURS.
     @ObservationIgnored var isMetered: (UInt32) -> Bool = { _ in false }
 
     /// L'utilisateur vient de choisir lui-même l'interface du tunnel : le retour automatique est
-    /// suspendu jusqu'à la prochaine panne ou au changement de mode (cadrage du 02/12, T3).
+    /// suspendu jusqu'à la prochaine panne ou au changement de mode (cadrage, T3).
     func noteManualChoice() {
         returner?.manualChoice()
         backup = nil
     }
 
-    /// Retour express (cadrage du 12/12) : la question du retour, posée tout de suite. Rend l'issue
+    /// Retour express (cadrage) : la question du retour, posée tout de suite. Rend l'issue
     /// de la bascule, ou `nil` si aucun retour n'a été tenté.
     func considerReturnNow() async -> SwitchOutcome? {
         await monitor?.considerReturnNow()
@@ -384,7 +384,7 @@ final class TunnelSurveillance {
             journal.log("relais (\(clock.string(from: event.date))) : \(event.text)")
             onRelayEvent?(event)
         }
-        // D2 du 08/12 : l'app relancée ne savait pas qu'une panne venait d'avoir lieu. La plus
+        // D2 : l'app relancée ne savait pas qu'une panne venait d'avoir lieu. La plus
         // récente, si elle a moins de 10 minutes, est signalée à la règle de retour comme si l'app
         // l'avait vue.
         if let outage = past.filter({ $0.nature == .outage }).map(\.date).max(),

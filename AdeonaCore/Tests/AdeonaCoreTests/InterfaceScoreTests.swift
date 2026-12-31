@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests du score des interfaces (CDC F1, cadrage du 01/12) : formule, fenêtre, garde-fou, affichage.
+// Tests du score des interfaces (CDC F1, cadrage) : formule, fenêtre, garde-fou, affichage.
 
 import CoreGraphics
 import Foundation
@@ -31,7 +31,7 @@ private func round(_ seconds: TimeInterval, _ rtts: [Double], sent: Int = 3) -> 
     #expect(InterfaceScore.median([94, 20, 25]) == 25)
     #expect(InterfaceScore.median([10, 20, 30, 40]) == 25)
     #expect(InterfaceScore.percentile([10, 20, 30, 40, 50], 0.9) == 46)
-    // Le cas mesuré le 01/12 : la moyenne (58) trompe, la médiane non.
+    // Le cas mesuré : la moyenne (58) trompe, la médiane non.
     #expect(InterfaceScore.median([19.6, 22, 24, 80, 94.4]) == 24)
 }
 

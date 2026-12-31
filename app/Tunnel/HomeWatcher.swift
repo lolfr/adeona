@@ -26,7 +26,7 @@ final class HomeWatcher {
     private let log = Logger(subsystem: AdeonaIDs.tunnelLogSubsystem, category: "home")
     private let apply: Apply
     /// Rappelé à chaque décision du détecteur, QUEL QUE SOIT le mode : `true` = maison prouvée. Le mode
-    /// Voyage s'y suspend (T2 du cadrage du 10/12). Posé avant `start()`, lu sur `queue`.
+    /// Voyage s'y suspend (T2 du cadrage). Posé avant `start()`, lu sur `queue`.
     var onRecognition: ((Bool) -> Void)?
     /// Rappelé UNE fois par montée, à la première décision « maison ou pas » (vrai = maison) : le
     /// mode Voyage demandé attend cette décision pour s'allumer. Sans maison
@@ -227,7 +227,7 @@ final class HomeWatcher {
         let started = Date()
         var finished = false
         // `inconclusive` : délai dépassé, sans erreur. Le détecteur retente une fois ce cas-là avant
-        // de rétablir le hub (décision du 02/12) ; les échecs francs restent sanctionnés aussitôt.
+        // de rétablir le hub ; les échecs francs restent sanctionnés aussitôt.
         let finish: (Bool, String, Bool) -> Void = { [weak self] ok, detail, inconclusive in
             guard let self, !finished else { return }
             finished = true

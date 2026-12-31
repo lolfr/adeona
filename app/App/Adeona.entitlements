@@ -11,7 +11,7 @@
 	<key>com.apple.developer.system-extension.install</key>
 	<true/>
 	<!-- Notifications urgentes (« time sensitive ») : passent les modes Concentration qui les
-	     autorisent (repli au forfait, tunnel en panne, relais injoignable ; demande du 12/12). -->
+	     autorisent (repli au forfait, tunnel en panne, relais injoignable). -->
 	<key>com.apple.developer.usernotifications.time-sensitive</key>
 	<true/>
 	<key>com.apple.security.application-groups</key>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — MQTT 3.1.1, la part qu'il faut pour S'ABONNER (F8 lot 3, cadrage du 08/12, V2 :
+// Adeona — MQTT 3.1.1, la part qu'il faut pour S'ABONNER (F8 lot 3, cadrage, V2 :
 // un petit client écrit ici, sans dépendance, plutôt qu'une bibliothèque ou une passerelle HTTP).
 //
 // Ce fichier ne fait que les octets : fabriquer CONNECT, SUBSCRIBE, PUBACK, PINGREQ, DISCONNECT ;

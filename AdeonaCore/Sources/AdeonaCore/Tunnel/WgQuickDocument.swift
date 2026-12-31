@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — configuration wg-quick éditable SANS PERTE (consigne d'interface du 30/11, §6.4).
+// Adeona — configuration wg-quick éditable SANS PERTE (consigne d'interface, §6.4).
 // Le formulaire des réglages et l'éditeur de texte écrivent la même configuration. Pour que l'un ne
 // détruise pas le travail de l'autre, chaque ligne est gardée telle quelle (commentaires, clés
 // inconnues, espacement) : seule une ligne dont la valeur change est réécrite.

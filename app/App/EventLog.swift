@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — journal des événements typés (consigne du 30/11, §3 et étape 4).
+// Adeona — journal des événements typés (consigne, §3 et étape 4).
 // Les événements (bascule, panne, route, tunnel) sont gardés en mémoire pour l'Aperçu et le Journal,
 // et CONSERVÉS sur disque pour la frise des statistiques (étape 7) : une ligne JSON par événement
 // dans ~/Library/Application Support/Adeona/events.jsonl. Aucun secret n'y entre : des noms

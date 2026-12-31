@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — ordre des services réseau de macOS (CDC §7, régime direct ; cadrage
-// du 01/12, lot 1 : SPIKE AU BANC).
+// lot 1 : SPIKE AU BANC).
 //
 // Le trafic direct suit l'interface principale de macOS, c'est-à-dire le premier service UTILISABLE
 // de cet ordre. Le changer déplace les NOUVELLES connexions (les anciennes restent sur l'ancien lien
-// tant qu'il est branché, mesuré le 30/11) : ce fichier ne sert
+// tant qu'il est branché, mesuré) : ce fichier ne sert
 // pour l'instant qu'au banc d'essai, pour mesurer avant de construire la bascule gardée.
 //
 // Mécanisme (T1) : `SCPreferences` avec une autorisation demandée par l'app, droit
@@ -84,7 +84,7 @@ enum ServiceOrder {
         return Applied(authorizationMs: authMs, applyMs: try write(order, auth))
     }
 
-    /// Même chose, l'écriture HORS du fil principal : au spike du 30/11 elle a pris jusqu'à 6,2 s
+    /// Même chose, l'écriture HORS du fil principal : au spike elle a pris jusqu'à 6,2 s
     /// (retours au Wi-Fi), et la bascule gardée ne doit pas figer l'interface pendant ce temps.
     /// L'autorisation, elle, se demande sur le fil principal (invite Touch ID, une fois par session).
     static func applyInBackground(_ order: [String]) async throws -> Applied {

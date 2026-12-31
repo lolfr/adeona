@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests du test de débit, lot 1 (cadrage du 12/12) : plan selon le lien, calcul du débit, textes,
+// Tests du test de débit, lot 1 (cadrage) : plan selon le lien, calcul du débit, textes,
 // dépôt SQLite (table `speedtest`, dernier test par service, rétention).
 
 import Foundation
@@ -109,7 +109,7 @@ private func result(_ service: String, _ seconds: TimeInterval, kind: InterfaceK
     #expect(netflix.upPath == nil && !netflix.supportsUpload)
 }
 
-// Formes relevées le 12/12 sur fast.com, valeurs remplacées.
+// Formes relevées sur fast.com, valeurs remplacées.
 @Test func fastDiscoveryReadsPageScriptAndApi() {
     let page = #"<html><head><script src="/app-0bffe1.js"></script></head></html>"#
     #expect(FastDiscovery.scriptPath(inPage: page) == "/app-0bffe1.js")

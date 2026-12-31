@@ -26,7 +26,7 @@ struct WgQuickFactsTests {
     }
 
     @Test func rejectsIPv6WithoutBrackets() {
-        // Le piège vécu le 30/11 : un crochet oublié.
+        // Le piège vécu : un crochet oublié.
         #expect(Endpoint(parsing: "2001:db8::25a]:51820") == nil)
         #expect(Endpoint(parsing: "2001:db8::25a:51820") == nil)
     }

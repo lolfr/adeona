@@ -17,9 +17,9 @@ SWIFT_VERSION = 5.0
 SWIFT_STRICT_CONCURRENCY = minimal
 MARKETING_VERSION = 0.1.0
 // À AUGMENTER À CHAQUE CHANGEMENT DE L'EXTENSION (app/Tunnel, app/Shared, ou ce qu'elle lie dans
-// AdeonaCore) : macOS ne remplace une extension système que si ce numéro change. Constaté le
-// 08/12 : resté à 7 depuis le 30/11, l'extension chargée n'avait reçu ni le correctif du 02/12
-// (preuve TLS retentée) ni la commande de banc du 06/12, alors que l'app, elle, était à jour.
+// AdeonaCore) : macOS ne remplace une extension système que si ce numéro change. Constaté :
+// resté à 7, l'extension chargée n'avait reçu ni le correctif
+// (preuve TLS retentée) ni la commande de banc, alors que l'app, elle, était à jour.
 CURRENT_PROJECT_VERSION = 35
 
 CODE_SIGN_STYLE = Automatic

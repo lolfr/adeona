@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — statistiques, lot 2 : une lecture du dépôt pour la page (croquis du 06/12).
+// Adeona — statistiques, lot 2 : une lecture du dépôt pour la page (croquis).
 // Tout ce que la page affiche pour une période, calculé en une fois. Coût : quelques millisecondes.
 
 import Foundation

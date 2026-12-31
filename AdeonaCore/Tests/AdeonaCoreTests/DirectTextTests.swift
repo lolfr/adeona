@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests du confirmateur « Trafic direct » (consigne d'interface du 30/11, §5.7 ; cadrage du 01/12, lot 3).
+// Tests du confirmateur « Trafic direct » (consigne d'interface, §5.7 ; cadrage, lot 3).
 
 import Foundation
 import Testing
@@ -36,7 +36,7 @@ private func report(_ outcome: DirectOutcome, verifyMs: Double? = nil, tunnelMov
 
 @Test func directLineAndMenuTitle() {
     #expect(DirectText.directLine(from: wifi, to: ethernet) == "Trafic direct · Wi-Fi → Ethernet (dock) · nouvelles connexions")
-    // Mesuré le 30/11 : les sessions ouvertes ne sont PAS coupées tant que l'ancien lien est branché.
+    // Mesuré : les sessions ouvertes ne sont PAS coupées tant que l'ancien lien est branché.
     let warning = DirectText.baseWarning(from: wifi, to: phone)
     #expect(warning.contains("Les nouvelles connexions passeront par iPhone USB."))
     #expect(warning.contains("restent sur Wi-Fi tant qu'il est branché"))

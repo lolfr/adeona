@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adeona — statistiques, lot 1 : ce qui s'enregistre (CDC F4 et §10, cadrage
-// du 06/12, T1 à T7).
+// T1 à T7).
 //
 // Valeurs pures : un échantillon par interface et un pour le tunnel à chaque tour de 30 s, leur
 // agrégat par heure, et la rétention. Le dépôt SQLite est dans `StatsStore`.

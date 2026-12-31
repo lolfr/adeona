@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — page Tunnel (refonte du 12/12), trois onglets : État (en clair), Routage (accès
+// Adeona — page Tunnel, trois onglets : État (en clair), Routage (accès
 // à la maison, mode Voyage), Détails techniques (WireGuard tel que l'extension le rapporte).
 
 import AdeonaCore

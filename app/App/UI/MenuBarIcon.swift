@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adeona — icône de barre des menus (consigne du 30/11, §4).
+// Adeona — icône de barre des menus (consigne, §4).
 // L'icône ne lit jamais le moteur : elle reçoit un `IconState` et TRACE les formes calculées par
 // AdeonaCore (`BarsIcon.shapes`). Changer de style ne touche à rien d'autre.
 
@@ -80,7 +80,7 @@ enum MenuBarIconRenderer {
     }
 }
 
-/// Ce que dessine l'étiquette du `MenuBarExtra`, réduit à ce qui se voit (allègement du 15/12) :
+/// Ce que dessine l'étiquette du `MenuBarExtra`, réduit à ce qui se voit (allègement) :
 /// le modèle ne la republie que si ce dessin change. Le RTT n'y entre que s'il est affiché.
 struct MenuBarLabelState: Equatable {
     enum Tint: Equatable { case none, amber, red }

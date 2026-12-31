@@ -56,7 +56,7 @@ targets:
       - Shared
     preBuildScripts:
       # Garde-fou de l'étape 1d : une équipe renseignée avec l'identifiant d'exemple, c'est un
-      # Developer.xcconfig d'avant le 16/12 auquel manque ADEONA_BUNDLE_ID. Construire quand même
+      # Developer.xcconfig ancien auquel manque ADEONA_BUNDLE_ID. Construire quand même
       # produirait une AUTRE app (org.example.adeona), sans l'extension déjà autorisée.
       - name: Identité de l'app
         basedOnDependencyAnalysis: false
