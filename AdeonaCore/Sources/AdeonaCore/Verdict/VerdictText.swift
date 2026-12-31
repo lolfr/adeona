@@ -23,6 +23,12 @@ public enum VerdictText {
         LineText(tr("◎ \(targetName) ne sort pas encore · le tunnel reste sur \(carrierName ?? tr("le lien actuel"))"), .warning)
     }
 
+    /// L'interface mieux classée attend son portail captif, le tunnel tient ailleurs :
+    /// dire ce qu'il y a à faire.
+    public static func portalReturn(targetName: String, carrierName: String?) -> LineText {
+        LineText(tr("◎ \(targetName) : valide l'accès sur la page du portail · le tunnel reste sur \(carrierName ?? tr("le lien actuel"))"), .warning)
+    }
+
     /// Une mesure de la matrice des sites.
     public static func reach(_ reach: Reach) -> String {
         switch reach {

@@ -273,20 +273,74 @@ final class TunnelController {
     private(set) var voyageOn: Bool?
     /// L'extension a prouvé le réseau de la maison (le mode y est suspendu, T2).
     private(set) var homeRecognized: Bool?
+    /// Sortie voulue du mode. Gardée d'un lancement à l'autre tant que le mode
+    /// est demandé (un redémarrage en pleine séance la garde) ; remise au relais quand il s'éteint.
+    private(set) var voyageExit: VoyageExit = VoyageExit(rawValue: UserDefaults.standard.string(forKey: "voyageExit") ?? "") ?? .relay
+    /// Sortie en service dans l'extension (dernier état connu ; nil = inconnu, mode éteint).
+    private(set) var voyageExitApplied: VoyageExit?
+    /// L'extension retient l'allumage jusqu'à sa première décision « maison ou pas » (version 30).
+    private(set) var voyagePending = false
+
+    /// Maison reconnue ou quittée, telle que l'extension la rapporte : le journal dit quand le mode
+    /// demandé est suspendu et quand il reprend (défaut : la suspension n'y apparaissait pas).
+    private func noteHomeRecognized(_ recognized: Bool?, wasPending: Bool = false, waitMs: Double? = nil) {
+        let before = homeRecognized
+        homeRecognized = recognized
+        guard voyageWanted, let recognized, before != recognized else { return }
+        if recognized, wasPending {
+            journal?.log("voyage : SUSPENDU dès le montage · réseau de la maison reconnu"
+                         + (waitMs.map { String(format: " en %.0f ms", $0) } ?? ""))
+        } else if recognized {
+            journal?.log("voyage : SUSPENDU · réseau de la maison reconnu")
+        } else if before == true {
+            journal?.log("voyage : repris · réseau de la maison quitté, rallumage après le portail")
+        }
+    }
+
+    /// Réponse de l'extension sur l'attente de la décision maison : journal de l'entrée en attente et
+    /// de sa fin (allumage par l'extension, ou suspension dès le montage).
+    private func noteVoyagePending(_ reply: TunnelReply) {
+        let wasPending = voyagePending
+        voyagePending = reply.voyagePending ?? false
+        if voyagePending, !wasPending {
+            journal?.log("voyage : en attente de la décision maison")
+        } else if wasPending, !voyagePending, reply.voyage == true {
+            let exit = (reply.voyageExit ?? .relay) == .home ? "Maison" : "Relais"
+            let how = reply.voyageWaitTimedOut == true
+                ? "décision maison non rendue à temps, allumé quand même"
+                : "décision maison en \(String(format: "%.0f", reply.voyageWaitMs ?? 0)) ms"
+            journal?.log("voyage : ALLUMÉ · sortie \(exit) · par l'extension · \(how)")
+        }
+    }
 
     func setVoyageWanted(_ wanted: Bool) {
         voyageWanted = wanted
         UserDefaults.standard.set(wanted, forKey: "voyageWanted")
         journal?.log("voyage : \(wanted ? "demandé" : "éteint à la main")")
+        if !wanted { setVoyageExit(.relay, reason: "mode éteint") }
+    }
+
+    /// Change la sortie voulue et la mémorise ; l'app la fait appliquer (`AppModel.reconcileVoyage`).
+    func setVoyageExit(_ exit: VoyageExit, reason: String) {
+        guard exit != voyageExit else { return }
+        voyageExit = exit
+        UserDefaults.standard.set(exit.rawValue, forKey: "voyageExit")
+        journal?.log("voyage : sortie \(exit == .home ? "Maison" : "Relais") voulue · \(reason)")
     }
 
     /// Envoie l'état voulu à l'extension. Rend l'erreur, ou nil.
     func sendVoyage(_ enabled: Bool) async -> String? {
+        let exit = enabled ? voyageExit : .relay
         do {
-            let result = try await send(.voyage(enabled))
+            let result = try await send(.voyage(enabled, exit: exit))
             if let on = result.reply.voyage { voyageOn = on }
-            if let recognized = result.reply.homeRecognized { homeRecognized = recognized }
-            journal?.log(String(format: "voyage : %@ · %@ · extension %.0f ms", enabled ? "ALLUMÉ" : "ÉTEINT",
+            let wasPending = voyagePending
+            if let recognized = result.reply.homeRecognized { noteHomeRecognized(recognized, wasPending: wasPending, waitMs: result.reply.voyageWaitMs) }
+            noteVoyagePending(result.reply)
+            voyageExitApplied = result.reply.voyage == true ? (result.reply.voyageExit ?? .relay) : nil
+            if voyagePending { return nil }
+            journal?.log(String(format: "voyage : %@ · %@ · %@ · extension %.0f ms", enabled ? "ALLUMÉ" : "ÉTEINT",
+                                enabled ? (exit == .home ? "sortie Maison" : "sortie Relais") : "sortie Relais",
                                 result.reply.ok ? "appliqué" : "ÉCHEC \(result.reply.error ?? "?")", result.reply.providerElapsedMs ?? 0))
             return result.reply.ok ? nil : (result.reply.error ?? String(localized: "refusé par l'extension"))
         } catch {
@@ -374,7 +428,10 @@ final class TunnelController {
             let result = try await send(.status)
             lastStatus = result.reply.status
             voyageOn = result.reply.voyage
-            homeRecognized = result.reply.homeRecognized
+            let wasPending = voyagePending
+            noteHomeRecognized(result.reply.homeRecognized, wasPending: wasPending, waitMs: result.reply.voyageWaitMs)
+            noteVoyagePending(result.reply)
+            voyageExitApplied = result.reply.voyage == true ? (result.reply.voyageExit ?? .relay) : nil
             noteSplit(result.reply.splitRoutes, reason: result.reply.reason, routes: [])
             if !result.reply.ok { lastError = result.reply.error }
             return result.reply.status
@@ -407,7 +464,7 @@ final class TunnelController {
                     }
                     if new == .disconnected {
                         self.lastStatus = nil; self.splitRoutes = nil; self.splitReason = nil
-                        self.voyageOn = nil; self.homeRecognized = nil
+                        self.voyageOn = nil; self.homeRecognized = nil; self.voyageExitApplied = nil; self.voyagePending = false
                     }
                 }
             }

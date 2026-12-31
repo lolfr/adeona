@@ -41,9 +41,17 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     /// reconstruire les réglages réseau à l'identique quand le mode change).
     private struct VoyageState {
         var on = false
+        /// Sortie du mode : revient au relais quand le mode s'éteint.
+        var exit: VoyageExit = .relay
         var homeRecognized = false
         var splitEnabled = true
         var splitCover = false
+        /// Les derniers réglages posés portaient des résolveurs (défaut, `VoyageSettings`).
+        var dnsApplied = false
+        /// Allumage retenu jusqu'à la première décision « maison ou pas » (`VoyageStartGate`).
+        var gate = VoyageStartGate()
+        /// Sortie demandée pendant l'attente.
+        var pendingExit: VoyageExit = .relay
     }
     private let voyageState = OSAllocatedUnfairLock<VoyageState>(initialState: VoyageState())
     /// Profil de site remis par l'app (`AdeonaIDs.siteProfileKey`, puis commande `profile`).
@@ -121,6 +129,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             // Après la montée : le tunnel démarre split annoncé ; le mode automatique le retirera
             // si la maison est prouvée (preuve TLS puis 5 s stables).
             self.homeWatcher.onRecognition = { [weak self] recognized in self?.homeChanged(recognized) }
+            self.homeWatcher.onFirstDecision = { [weak self] home in self?.firstHomeDecision(home) }
             self.homeWatcher.start()
             self.startRelay(wgQuickConfig: wgQuickConfig)
         }
@@ -250,11 +259,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 completionHandler(encode(TunnelReply(ok: false, cmd: .voyage, error: "voyage requires `enabled`")))
                 return
             }
-            setVoyage(enabled, reason: "demandé par l'app") { [weak self] error in
+            setVoyage(enabled, exit: command.exit ?? .relay, reason: "demandé par l'app") { [weak self] error in
                 guard let self else { return }
                 let state = self.voyageState.withLock { $0 }
                 completionHandler(self.encode(TunnelReply(ok: error == nil, cmd: .voyage, error: error, providerElapsedMs: elapsedMs(),
-                                                          voyage: state.on, homeRecognized: state.homeRecognized)))
+                                                          voyage: state.on, homeRecognized: state.homeRecognized,
+                                                          voyageExit: state.exit, voyagePending: state.gate.isWaiting,
+                                                          voyageWaitMs: state.gate.waitedMs,
+                                                          voyageWaitTimedOut: state.gate.verdict == .timedOut)))
             }
 
         case .profile:
@@ -305,12 +317,17 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                         backendVersion: WireGuardAdapter.backendVersion
                     )
                     status.extensionBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+                    status.extensionVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
                     let watched = self.homeWatcher.snapshot
                     completionHandler(self.encode(TunnelReply(ok: uapi != nil, cmd: .status, error: uapi == nil ? "backend not running" : nil, ifIndex: boundIndex, providerElapsedMs: elapsedMs(), status: status,
                                                               splitRoutes: watched.splitOn, mode: watched.mode, reason: watched.reason,
                                                               routeChangeAgeMs: self.lastRouteChange.withLock { $0 }.map { Date().timeIntervalSince($0) * 1000 },
                                                               voyage: self.voyageState.withLock { $0.on },
-                                                              homeRecognized: self.voyageState.withLock { $0.homeRecognized })))
+                                                              homeRecognized: self.voyageState.withLock { $0.homeRecognized },
+                                                              voyageExit: self.voyageState.withLock { $0.exit },
+                                                              voyagePending: self.voyageState.withLock { $0.gate.isWaiting },
+                                                              voyageWaitMs: self.voyageState.withLock { $0.gate.waitedMs },
+                                                              voyageWaitTimedOut: self.voyageState.withLock { $0.gate.verdict == .timedOut })))
                 }
             }
         }
@@ -328,28 +345,45 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             completion("tunnel not started", [])
             return
         }
-        let voyage = voyageState.withLock { state -> Bool in
+        let (voyage, exit, hadDNS) = voyageState.withLock { state -> (Bool, VoyageExit, Bool) in
             state.splitEnabled = enabled
             state.splitCover = cover
-            return state.on
+            return (VoyageSettings.voyageBuild(on: state.on, homeRecognized: state.homeRecognized), state.exit, state.dnsApplied)
         }
         let profile = site.withLock { $0 }
+        // Sortie Maison : le Mac prend son adresse de sortie Maison dans le tunnel ;
+        // le hub reconnaît le trafic à cette adresse et l'envoie à la maison.
+        let exitAddress = voyage && exit == .home ? profile.hub?.homeExitAddress : nil
         let built = TunnelNetworkSettings.build(for: configuration, includeSplit: enabled,
                                                 coverRoutes: !enabled && cover ? (profile.home?.route).map { [$0] } ?? [] : [],
                                                 voyage: voyage, hubNetwork: profile.hub?.network,
-                                                voyageDNS: profile.hub?.dns ?? [])
+                                                voyageDNS: profile.hub?.voyageDNS(for: exitAddress == nil ? .relay : .home) ?? [],
+                                                exitAddress: exitAddress)
         let started = DispatchTime.now()
+        let hasDNS = built.settings.dnsSettings != nil
         log.notice("SPLIT request enabled=\(enabled) routes=\(built.routes.joined(separator: " "), privacy: .public) reason=\(reason, privacy: .public)")
-        setTunnelNetworkSettings(built.settings) { [weak self] error in
-            let ms = Double(DispatchTime.now().uptimeNanoseconds - started.uptimeNanoseconds) / 1_000_000
-            if let error {
-                self?.log.error("SPLIT failed enabled=\(enabled) after \(ms, format: .fixed(precision: 2)) ms: \(String(describing: error), privacy: .public)")
-                completion(String(describing: error), built.routes)
-            } else {
-                self?.lastRouteChange.withLock { $0 = Date() }
-                self?.log.notice("SPLIT done enabled=\(enabled) in \(ms, format: .fixed(precision: 2)) ms")
-                completion(nil, built.routes)
+        let apply = { [weak self] in
+            guard let self else { return }
+            self.setTunnelNetworkSettings(built.settings) { [weak self] error in
+                let ms = Double(DispatchTime.now().uptimeNanoseconds - started.uptimeNanoseconds) / 1_000_000
+                if let error {
+                    self?.log.error("SPLIT failed enabled=\(enabled) after \(ms, format: .fixed(precision: 2)) ms: \(String(describing: error), privacy: .public)")
+                    completion(String(describing: error), built.routes)
+                } else {
+                    self?.voyageState.withLock { $0.dnsApplied = hasDNS }
+                    self?.lastRouteChange.withLock { $0 = Date() }
+                    self?.log.notice("SPLIT done enabled=\(enabled) in \(ms, format: .fixed(precision: 2)) ms")
+                    completion(nil, built.routes)
+                }
             }
+        }
+        // Défaut : des réglages sans DNS laissaient en place les résolveurs du mode Voyage
+        // (le résolveur du hub resté le DNS système à la maison, sortie pourtant directe). On efface d'abord.
+        guard VoyageSettings.clearsFirst(hadDNS: hadDNS, willHaveDNS: hasDNS) else { return apply() }
+        log.notice("SPLIT clearing settings first: resolvers no longer wanted")
+        setTunnelNetworkSettings(nil) { [weak self] error in
+            if let error { self?.log.error("SPLIT clear failed: \(String(describing: error), privacy: .public)") }
+            apply()
         }
     }
 
@@ -358,16 +392,54 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     /// Allume ou éteint le mode : AllowedIPs du pair élargies à tout (`adapter.update`, qui réécrit au
     /// passage les réglages réseau à sa façon), puis épinglage et réglages réseau de Adeona
     /// réappliqués. Une demande déjà satisfaite ne fait rien.
-    private func setVoyage(_ enabled: Bool, reason: String, completion: @escaping (String?) -> Void) {
+    /// `exit` : changer de sortie mode allumé ne refait QUE les réglages réseau
+    /// (adresse du tunnel et résolveurs) ; wireguard-go n'en sait rien, ses AllowedIPs couvrent déjà
+    /// tout. Éteint, le mode revient au relais : la sortie Maison est un choix de séance.
+    private func setVoyage(_ enabled: Bool, exit requested: VoyageExit = .relay, reason: String, completion: @escaping (String?) -> Void) {
         guard let base = tunnelConfiguration else { return completion("tunnel arrêté") }
+        let exit: VoyageExit = enabled ? requested : .relay
+        // Le mode n'est plus demandé : une attente de la décision maison s'arrête là.
+        if !enabled { voyageState.withLock { $0.gate.cancel() } }
         let state = voyageState.withLock { $0 }
-        if state.on == enabled { return completion(nil) }
+        if enabled && exit == .home && !(site.withLock { $0.hub?.hasHomeExit ?? false }) {
+            return completion("aucune adresse de sortie Maison ([Hub] HomeExitAddress du profil)")
+        }
+        if state.on == enabled {
+            guard enabled, state.exit != exit else { return completion(nil) }
+            let split = voyageState.withLock { state -> (Bool, Bool) in
+                state.exit = exit
+                return (state.splitEnabled, state.splitCover)
+            }
+            log.notice("VOYAGE exit \(exit.rawValue, privacy: .public) requested : \(reason, privacy: .public)")
+            applySplit(split.0, cover: split.1, reason: "sortie du mode Voyage : \(exit.rawValue)") { [weak self] error, _ in
+                self?.log.notice("VOYAGE exit \(exit.rawValue, privacy: .public) \(error == nil ? "applied" : "settings FAILED", privacy: .public)")
+                completion(error)
+            }
+            return
+        }
         if enabled && state.homeRecognized { return completion("réseau de la maison reconnu : le mode y est suspendu") }
         if enabled && (site.withLock { $0.hub?.dns.isEmpty ?? true }) {
             return completion("aucun résolveur du hub ([Hub] DNS du profil) : le mode ne s'allume pas")
         }
+        // Montage du tunnel : pas d'allumage avant la première décision « maison ou pas ».
+        // Réponse tout de suite (`voyagePending`), l'allumage viendra de `firstHomeDecision` ou du
+        // délai maximum.
+        if enabled {
+            let answer = voyageState.withLock { state -> VoyageStartGate.Answer in
+                let answer = state.gate.request(now: Date())
+                if answer == .wait { state.pendingExit = exit }
+                return answer
+            }
+            if answer == .wait {
+                log.notice("VOYAGE waiting for the first home decision (exit \(exit.rawValue, privacy: .public))")
+                DispatchQueue.global().asyncAfter(deadline: .now() + VoyageStartGate.maxWait + 0.05) { [weak self] in
+                    self?.voyageGateTimeout()
+                }
+                return completion(nil)
+            }
+        }
         let configuration = Self.withoutDNS(enabled ? Self.voyageConfiguration(from: base) : base)
-        log.notice("VOYAGE \(enabled ? "ON" : "OFF", privacy: .public) requested : \(reason, privacy: .public)")
+        log.notice("VOYAGE \(enabled ? "ON" : "OFF", privacy: .public) exit \(exit.rawValue, privacy: .public) requested : \(reason, privacy: .public)")
         adapter.getBoundInterface { [weak self] index in
             guard let self else { return }
             self.adapter.update(tunnelConfiguration: configuration) { [weak self] error in
@@ -379,6 +451,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 let finish = {
                     let split = self.voyageState.withLock { state -> (Bool, Bool) in
                         state.on = enabled
+                        state.exit = exit
                         return (state.splitEnabled, state.splitCover)
                     }
                     self.applySplit(split.0, cover: split.1, reason: "mode Voyage \(enabled ? "allumé" : "éteint")") { error, _ in
@@ -391,6 +464,30 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 guard index != 0 else { return finish() }
                 self.adapter.setBoundInterface(index: index) { _ in finish() }
             }
+        }
+    }
+
+    /// Première décision « maison ou pas » de la montée : un allumage en attente se fait, ou non.
+    private func firstHomeDecision(_ home: Bool) {
+        let (action, exit) = voyageState.withLock { state in (state.gate.decided(home: home, now: Date()), state.pendingExit) }
+        voyageGateActed(action, exit: exit)
+    }
+
+    private func voyageGateTimeout() {
+        let (action, exit) = voyageState.withLock { state in (state.gate.tick(now: Date()), state.pendingExit) }
+        voyageGateActed(action, exit: exit)
+    }
+
+    private func voyageGateActed(_ action: VoyageStartGate.Action, exit: VoyageExit) {
+        switch action {
+        case .none:
+            return
+        case .suspended(let ms):
+            log.notice("VOYAGE stays suspended from start: home recognized after \(ms, format: .fixed(precision: 0)) ms")
+        case .turnOn(let ms, let timedOut):
+            let why = timedOut ? "décision maison non rendue en \(Int(VoyageStartGate.maxWait)) s : allumé quand même"
+                : String(format: "décision maison : ailleurs, en %.0f ms", ms)
+            setVoyage(true, exit: exit, reason: why) { _ in }
         }
     }
 
@@ -489,10 +586,19 @@ enum TunnelNetworkSettings {
     /// `voyage` : en plus, tout Internet par le tunnel (complément des plages locales, `Voyage`), et
     /// les résolveurs du mode joints par le tunnel.
     /// `hubNetwork` : `[Hub] Network` du profil (`nil` : tout AllowedIPs est du split) ; `voyageDNS` :
-    /// `[Hub] DNS`, les résolveurs du mode Voyage.
+    /// `[Hub] DNS`, les résolveurs du mode Voyage (ou ceux de la sortie Maison).
+    /// `exitAddress` : sortie Maison du mode Voyage — l'adresse IPv4 du tunnel est
+    /// remplacée par celle-ci, avec le même préfixe : le hub reconnaît la sortie à l'adresse source.
     static func build(for configuration: TunnelConfiguration, includeSplit: Bool, coverRoutes: [String] = [], voyage: Bool = false,
-                      hubNetwork: String?, voyageDNS: [String]) -> Built {
-        let interface = configuration.interface
+                      hubNetwork: String?, voyageDNS: [String], exitAddress: String? = nil) -> Built {
+        var interface = configuration.interface
+        if let exitAddress {
+            interface.addresses = interface.addresses.map { range in
+                guard range.address is IPv4Address,
+                      let replaced = IPAddressRange(from: "\(exitAddress)/\(range.networkPrefixLength)") else { return range }
+                return replaced
+            }
+        }
         let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
 
 
@@ -550,10 +656,17 @@ enum TunnelNetworkSettings {
             for range in Voyage.routesIPv4.compactMap({ IPAddressRange(from: $0) }) {
                 v4Routes.append(NEIPv4Route(destinationAddress: "\(range.address)", subnetMask: "\(range.subnetMask())"))
             }
-            for range in Voyage.routesIPv6.compactMap({ IPAddressRange(from: $0) }) {
+            // Adresse IPv4 des points d'accès : leur forme NAT64 reste hors du tunnel (Voyage.routesIPv6).
+            let hubIPv4 = configuration.peers.compactMap { peer -> String? in
+                guard let host = peer.endpoint?.host, case .ipv4(let address) = host else { return nil }
+                return "\(address)"
+            }
+            let routes6 = Voyage.routesIPv6(hubIPv4: hubIPv4)
+            for range in routes6.compactMap({ IPAddressRange(from: $0) }) {
                 v6Routes.append(NEIPv6Route(destinationAddress: "\(range.address)", networkPrefixLength: NSNumber(value: range.networkPrefixLength)))
             }
-            labels.append("Internet (voyage : \(Voyage.routesIPv4.count) routes IPv4, \(Voyage.routesIPv6.count) IPv6)")
+            labels.append("Internet (voyage : \(Voyage.routesIPv4.count) routes IPv4, \(routes6.count) IPv6"
+                          + (exitAddress.map { ", sortie Maison \($0)" } ?? ", sortie relais") + ")")
         }
 
         // DNS. Mode Voyage : les résolveurs du mode, joints par le tunnel. Sinon, seulement les

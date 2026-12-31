@@ -113,6 +113,26 @@
         }
       }
     },
+    "%@ perdu (interface %u) · aucune autre connexion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lost (interface %u) · no other connection"
+          }
+        }
+      }
+    },
+    "%@ perdu (interface %u) · repli vers %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lost (interface %2$u) · falling back to %3$@"
+          }
+        }
+      }
+    },
     "%@ reçus" : {
       "localizations" : {
         "en" : {
@@ -2709,6 +2729,16 @@
         }
       }
     },
+    "Pas de connexion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection"
+          }
+        }
+      }
+    },
     "Pas de courbe : cette cible est mesurée par une connexion (TCP ou HTTP), pas par un écho. Sa part de réponses est ci-dessous." : {
       "localizations" : {
         "en" : {
@@ -2735,6 +2765,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No score yet"
+          }
+        }
+      }
+    },
+    "Passe le portail de ce réseau (la fenêtre de macOS s'ouvre d'elle-même)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get through this network's portal (the macOS window opens by itself)"
           }
         }
       }
@@ -3399,6 +3439,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sites"
+          }
+        }
+      }
+    },
+    "Sortie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit"
           }
         }
       }
@@ -4249,12 +4299,22 @@
         }
       }
     },
-    "interface porteuse %u disparue : repli sans relance" : {
+    "interface %u apparue · sonde immédiate" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "carrier interface %u gone: fallback without restart"
+            "value" : "interface %u appeared · probing now"
+          }
+        }
+      }
+    },
+    "interface %u revenue · sonde immédiate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interface %u is back · probing now"
           }
         }
       }
@@ -4385,6 +4445,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pin: %@"
+          }
+        }
+      }
+    },
+    "portail de l'interface %u passé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "portal of interface %u passed"
           }
         }
       }

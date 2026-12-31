@@ -82,6 +82,8 @@ struct TunnelCommand: Codable {
     var relay: RelaySettings?
     /// `profile` only : `SiteProfile.encoded`.
     var profile: String?
+    /// `voyage` : la sortie voulue. Absente : le relais.
+    var exit: VoyageExit?
 
     static func pin(_ ifIndex: UInt32) -> TunnelCommand { TunnelCommand(cmd: .pin, ifIndex: ifIndex) }
     static let unpin = TunnelCommand(cmd: .unpin)
@@ -93,7 +95,9 @@ struct TunnelCommand: Codable {
         TunnelCommand(cmd: .probe, tunnelHost: tunnelHost, publicHost: publicHost)
     }
     static func heartbeat(_ settings: RelaySettings) -> TunnelCommand { TunnelCommand(cmd: .heartbeat, relay: settings) }
-    static func voyage(_ enabled: Bool) -> TunnelCommand { TunnelCommand(cmd: .voyage, enabled: enabled) }
+    static func voyage(_ enabled: Bool, exit: VoyageExit = .relay) -> TunnelCommand {
+        TunnelCommand(cmd: .voyage, enabled: enabled, exit: enabled ? exit : nil)
+    }
     static func profile(_ profile: SiteProfile) -> TunnelCommand { TunnelCommand(cmd: .profile, profile: profile.encoded) }
 }
 
@@ -136,6 +140,9 @@ struct TunnelStatus: Codable, Equatable {
     /// Numéro de version (`CFBundleVersion`) de l'extension qui répond. Absent d'une extension
     /// antérieure à la version 10 : c'est déjà un écart (D4 du 08/12).
     var extensionBuild: String?
+    /// Version courte (`CFBundleShortVersionString`) de l'extension qui répond. Depuis la version 27,
+    /// pour la ligne de version de l'onglet Général.
+    var extensionVersion: String?
 
     var lastHandshakeAge: TimeInterval? {
         guard let lastHandshakeEpoch, lastHandshakeEpoch > 0 else { return nil }
@@ -176,6 +183,15 @@ struct TunnelReply: Codable {
     var voyage: Bool?
     /// `status` et `voyage` : le réseau de la maison est prouvé (le mode Voyage y est suspendu, T2).
     var homeRecognized: Bool?
+    /// `status` et `voyage` : la sortie en service quand le mode est appliqué (absente d'une
+    /// extension antérieure à la version 26 : le relais).
+    var voyageExit: VoyageExit?
+    /// `status` et `voyage` : allumage demandé, retenu jusqu'à la première décision « maison ou
+    /// pas » du montage (depuis la version 30).
+    var voyagePending: Bool?
+    /// Durée de cette attente, une fois finie ; `voyageWaitTimedOut` : finie par le délai maximum.
+    var voyageWaitMs: Double?
+    var voyageWaitTimedOut: Bool?
 }
 
 extension JSONEncoder {

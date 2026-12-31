@@ -15,19 +15,34 @@ import UserNotifications
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     /// « Revenir maintenant » touché dans une notification (T4).
     var onReturnNow: (() -> Void)?
+    /// « Sortir par la maison » touché (mode Voyage), et son libellé, qui suit
+    /// le nom de la maison des Réglages.
+    var onHomeExit: (() -> Void)?
+    var homeExitLabel: () -> String = { NoticeText.homeExitLabel(homeName: String(localized: "Maison")) }
 
     private var gate = NoticeGate()
     private var journal: Journal?
     nonisolated private static let category = "connexion-de-secours"
     nonisolated private static let returnAction = "revenir"
+    nonisolated private static let homeExitCategory = "sortie-maison"
+    nonisolated private static let homeExitAction = "sortir-par-la-maison"
 
     func start(journal: Journal, enabled: Bool) {
         self.journal = journal
-        let center = UNUserNotificationCenter.current()
-        center.delegate = self
-        let action = UNNotificationAction(identifier: Self.returnAction, title: NoticeText.returnNowLabel, options: [])
-        center.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [action], intentIdentifiers: [])])
+        UNUserNotificationCenter.current().delegate = self
+        registerCategories()
         if enabled { requestAuthorization() }
+    }
+
+    /// Les boutons des notifications. Reposés avant chaque notification « la maison répond de
+    /// nouveau » : son libellé porte le nom de la maison, modifiable dans les Réglages.
+    private func registerCategories() {
+        let back = UNNotificationAction(identifier: Self.returnAction, title: NoticeText.returnNowLabel, options: [])
+        let home = UNNotificationAction(identifier: Self.homeExitAction, title: homeExitLabel(), options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: Self.category, actions: [back], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.homeExitCategory, actions: [home], intentIdentifiers: []),
+        ])
     }
 
     /// Demandée au lancement et quand la case des Réglages est cochée ; macOS ne la pose qu'une fois.
@@ -95,6 +110,14 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [subject.rawValue])
     }
 
+    /// Panne qui s'avère ne pas en être une (plus aucune connexion nulle part, v34) : l'alerte est
+    /// retirée, qu'elle soit déjà affichée ou encore retenue par son délai de grâce.
+    func withdraw(_ subject: Notice.Subject) {
+        let shown = gate.isOpen(subject)
+        gate.dismiss(subject)
+        if shown { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [subject.rawValue]) }
+    }
+
     private func deliver(_ notice: Notice) {
         let content = UNMutableNotificationContent()
         content.title = notice.title
@@ -105,6 +128,10 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         // Exige le droit `usernotifications.time-sensitive` (Adeona.entitlements).
         content.interruptionLevel = notice.urgent ? .timeSensitive : .active
         if notice.offersReturn { content.categoryIdentifier = Self.category }
+        if notice.offersHomeExit {
+            registerCategories()
+            content.categoryIdentifier = Self.homeExitCategory
+        }
         content.threadIdentifier = notice.subject.rawValue
         let request = UNNotificationRequest(identifier: notice.subject.rawValue, content: content, trigger: nil)
         journal?.log("notification (\(notice.subject.rawValue)) : \(notice.title) · \(notice.body)")
@@ -134,7 +161,10 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard response.actionIdentifier == Self.returnAction else { return }
-        await MainActor.run { self.onReturnNow?() }
+        switch response.actionIdentifier {
+        case Self.returnAction: await MainActor.run { self.onReturnNow?() }
+        case Self.homeExitAction: await MainActor.run { self.onHomeExit?() }
+        default: break
+        }
     }
 }

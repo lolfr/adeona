@@ -127,7 +127,7 @@ est propre à une installation. L'app le relit toutes les 3 s et le transmet à 
 | Section | Clés | Allume |
 | --- | --- | --- |
 | `[Home]` | `Subnet`, `Broker`, `BrokerName`, `Route` (facultative) | reconnaissance de la maison, mesure « maison » du verdict |
-| `[Hub]` | `Network`, `DNS`, `Speedtest`, `SpeedtestCeiling` | préfixes jamais retirés ; mode Voyage (si `DNS`) ; test de débit du tunnel |
+| `[Hub]` | `Network`, `DNS`, `Speedtest`, `SpeedtestCeiling`, `HomeExitAddress` et `HomeExitDNS` (facultatives) | préfixes jamais retirés ; mode Voyage (si `DNS`) ; sortie Maison du mode Voyage (si `HomeExitAddress` : le Mac prend cette adresse dans le tunnel, le hub doit la router vers la maison) ; test de débit du tunnel |
 | `[Probes]` | `Broker`, `ServerName`, `Identity`, `Topics`, `HomeSite` (défaut `home`) | lecture des sondes (étage 2 du verdict, historique) |
 
 Une section absente ou invalide n'éteint que ce qui en dépend (ligne fautive dans Réglages ›
@@ -179,7 +179,8 @@ filaire dans un réseau déclaré mobile est un « routeur mobile » ; un Wi-Fi 
 **Retour** (`ReturnPolicy`), en *Suivi* : le tunnel revient vers une interface mieux classée
 redevenue fiable (3 tours de score sans perte, 90 s). Anti-rebond : une panne dans les 5 min après
 un retour double l'exigence (plafond 18 tours) ; un clic manuel suspend le retour jusqu'à la
-prochaine panne. **Retour express** (`ExpressReturn`) : tunnel au forfait et interface gratuite
+prochaine panne. Jamais de retour vers un Wi-Fi dont le portail captif n'est pas passé ; un retour
+raté que ce portail explique n'est pas compté. **Retour express** (`ExpressReturn`) : tunnel au forfait et interface gratuite
 mieux classée qui apparaît, les 3 tours sont faits à 5 s d'intervalle (retour en 6 à 15 s).
 Le suivi au score avec hystérésis (écart de 15 points pendant 60 s) est **non réalisé**.
 

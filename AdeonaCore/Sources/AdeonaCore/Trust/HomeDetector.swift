@@ -50,6 +50,11 @@ public struct HomeDetector: Sendable {
     public private(set) var splitOn = true
     public private(set) var reason = "démarrage : passage par le hub"
     public private(set) var candidate: HomeCandidate?
+    /// Une première décision « maison ou pas » est tombée : maison prouvée (split
+    /// retiré), ou réseau de la maison absent, ou preuve échouée. Tant qu'elle ne l'est pas, le mode
+    /// Voyage ne s'allume pas (`VoyageStartGate`). La maison n'est jamais décidée sans les
+    /// `stableSeconds` de stabilité ; l'absence l'est dès le premier événement de chemin.
+    public private(set) var decided = false
 
     private var provenAt: Date?
     private var lastProofAt: Date?
@@ -71,6 +76,7 @@ public struct HomeDetector: Sendable {
         guard let found else {
             if candidate != nil { reset() }
             candidate = nil
+            decided = true
             if let action = announce("réseau de la maison absent") { actions.append(action) }
             return actions
         }
@@ -112,6 +118,7 @@ public struct HomeDetector: Sendable {
         }
         retriedInconclusive = false
         provenAt = nil
+        decided = true
         return announce("preuve TLS échouée par \(proven.ifName) : \(detail)").map { [$0] } ?? []
     }
 
@@ -121,6 +128,7 @@ public struct HomeDetector: Sendable {
         var actions: [HomeAction] = []
         if splitOn, let provenAt, now.timeIntervalSince(provenAt) >= stableSeconds {
             splitOn = false
+            decided = true
             reason = "maison reconnue par \(candidate.ifName) · certificat OK"
             actions.append(.setSplit(false, reason: reason))
         }
@@ -138,6 +146,7 @@ public struct HomeDetector: Sendable {
     public mutating func applyFailed(now: Date) {
         reset()
         splitOn = true
+        decided = true
         reason = "application des routes échouée : passage par le hub"
     }
 

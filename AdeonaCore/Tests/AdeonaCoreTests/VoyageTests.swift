@@ -88,3 +88,61 @@ private func covered(_ address: String, by prefixes: [String]) -> Bool {
     #expect(VoyageText.line(.failed("x")).tone == .bad)
     #expect(VoyageText.line(.off).tone == .neutral)
 }
+
+/// Essai : une adresse IPv4 littérale traduite en NAT64 par macOS sortait en direct.
+@Test func nat64GoesThroughTheTunnelExceptTheHub() {
+    let routes = Voyage.routesIPv6(hubIPv4: ["203.0.113.7"])
+    #expect(routes.first == "2000::/3")
+    #expect(routes.count == 1 + 32)                          // /97 … /128 autour de l'adresse du hub
+    #expect(routes.allSatisfy { Voyage.Prefix($0) != nil })
+    #expect(covered("64:ff9b::101:101", by: routes))         // 1.1.1.1 traduit : par le tunnel
+    #expect(covered("64:ff9b::cb00:7108", by: routes))       // 203.0.113.8, voisin du hub
+    #expect(!covered("64:ff9b::cb00:7107", by: routes))      // le hub lui-même : hors tunnel
+    #expect(!covered(Voyage.ipv6Placeholder, by: routes))
+}
+
+@Test func withoutAKnownHubAddressNat64StaysOut() {
+    #expect(Voyage.routesIPv6(hubIPv4: []) == ["2000::/3"])
+    #expect(Voyage.routesIPv6(hubIPv4: ["2001:db8::1"]) == ["2000::/3"])
+}
+
+// MARK: - Sortie Maison
+
+@Test func homeExitFallsBackAfterThreeFailuresWithTheTunnelUp() {
+    var watch = HomeExitWatch()
+    #expect(watch.internetCheck(ok: false, tunnelAnswers: true) == .none)   // rien à surveiller
+    watch.homeExitApplied()
+    #expect(watch.internetCheck(ok: false, tunnelAnswers: true) == .none)
+    #expect(watch.internetCheck(ok: true, tunnelAnswers: true) == .none)    // une réponse remet à zéro
+    #expect(watch.internetCheck(ok: false, tunnelAnswers: true) == .none)
+    #expect(watch.internetCheck(ok: false, tunnelAnswers: false) == .none)  // tunnel en panne : non compté
+    #expect(watch.internetCheck(ok: false, tunnelAnswers: true) == .none)
+    #expect(watch.internetCheck(ok: false, tunnelAnswers: true) == .fallBack)
+    #expect(watch.hasFallenBack)
+}
+
+@Test func theReturnIsOfferedOnceAfterThreeAnswersInARow() {
+    var watch = HomeExitWatch()
+    watch.homeExitApplied()
+    for _ in 0..<HomeExitWatch.failuresBeforeFallback { _ = watch.internetCheck(ok: false, tunnelAnswers: true) }
+    #expect(watch.homeCheck(ok: true) == .none)
+    #expect(watch.homeCheck(ok: false) == .none)   // une absence remet à zéro
+    #expect(watch.homeCheck(ok: true) == .none)
+    #expect(watch.homeCheck(ok: true) == .none)
+    #expect(watch.homeCheck(ok: true) == .offerReturn)
+    #expect(watch.homeCheck(ok: true) == .none)    // proposé une fois
+    #expect(!watch.hasFallenBack)
+    watch.reset()
+    #expect(watch.state == .idle)
+}
+
+@Test func theExitLineSaysWhereTrafficLeaves() {
+    #expect(VoyageText.exitLabel(.relay) == "Relais")
+    #expect(VoyageText.exitLabel(.home) == "Maison")
+    #expect(VoyageText.exitLine(wanted: .home, applied: .home, fellBack: false, homeName: "Maison").text
+            == "Sortie par Maison : son adresse, pour le streaming. Changer de sortie coupe une fois les connexions ouvertes.")
+    #expect(VoyageText.exitLine(wanted: .home, applied: .relay, fellBack: false, homeName: "Maison").tone == .warning)
+    #expect(VoyageText.exitLine(wanted: .relay, applied: .relay, fellBack: true, homeName: "Maison").text.hasPrefix("⚠ Maison ne répond plus"))
+    #expect(NoticeText.homeExitBack(homeName: "Maison").offersHomeExit)
+    #expect(NoticeText.homeExitDown(homeName: "Maison").subject == .homeExit)
+}

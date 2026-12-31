@@ -115,18 +115,19 @@ final class ReturnAdapter: TunnelReturning {
         self.journal = journal
     }
 
-    func returnTarget(carrier: UInt32) async -> UInt32? {
-        policy.target(order: order(), interfaces: lister.infos, carrier: carrier, cleanRounds: cleanRounds, now: Date())
+    func returnTarget(carrier: UInt32, blocked: Set<UInt32>) async -> UInt32? {
+        policy.target(order: order(), interfaces: lister.infos, carrier: carrier, blocked: blocked, cleanRounds: cleanRounds, now: Date())
     }
 
     func outageHappened() {
         policy.noteOutage(now: Date())
     }
 
-    /// Retour attendu et délai estimé, pour l'annoncer (notifications du 12/12).
-    func expectedReturn(carrier: UInt32) -> (target: UInt32, seconds: TimeInterval)? {
+    /// Retour attendu et délai estimé, pour l'annoncer. `expressRounds` :
+    /// tours que le retour express en cours mesure en rafale.
+    func expectedReturn(carrier: UInt32, expressRounds: Int = 0) -> (target: UInt32, seconds: TimeInterval)? {
         policy.expectedReturn(order: order(), interfaces: lister.infos, carrier: carrier, cleanRounds: cleanRounds,
-                              nextRoundIn: nextRoundIn(), now: Date())
+                              nextRoundIn: nextRoundIn(), expressRounds: expressRounds, now: Date())
     }
 
     /// Panne constatée par l'extension pendant un silence de l'app, à son heure réelle (D2 du 08/12).
@@ -134,10 +135,19 @@ final class ReturnAdapter: TunnelReturning {
         policy.noteOutage(now: date)
     }
 
-    func returnAttempted(committed: Bool) {
-        policy.noteReturn(committed: committed, now: Date())
+    func returnAttempted(to target: UInt32, committed: Bool) {
+        policy.noteReturn(to: target, committed: committed, now: Date())
         if !committed {
             journal.log("surveillance : retour raté, prochain essai après \(policy.requiredRounds) tours de mesure sans perte")
+        }
+    }
+
+    func portalSeen(_ interface: UInt32, passed: Bool) {
+        if passed {
+            policy.notePortalPassed(interface, now: Date())
+        } else if policy.notePortalFound(interface, now: Date()) {
+            journal.log("surveillance : retour raté vers l'interface \(interface) dû à son portail, effacé · "
+                        + "\(policy.requiredRounds) tours de mesure exigés")
         }
     }
 
@@ -171,6 +181,9 @@ final class TunnelSurveillance {
     /// Heure du dernier écho reçu par le tunnel (« muet depuis n s » dans le menu).
     private(set) var lastEchoAt: Date?
     private(set) var isRunning = false
+    /// En panne faute de toute connexion (porteuse disparue, rien d'autre) : ce n'est pas le
+    /// tunnel, pas d'alerte, le menu dit « Pas de connexion » d'un ton neutre.
+    private(set) var waitingForNetwork = false
     private(set) var healthLabel = "arrêtée"
     private(set) var lastRttMs: Double?
     private(set) var misses = 0
@@ -207,6 +220,13 @@ final class TunnelSurveillance {
     /// tunnel a disparu, la surveillance replie sans attendre trois échos perdus.
     private var pathWatcher: NWPathMonitor?
     private var returner: ReturnAdapter?
+    /// Nom de la porteuse du tunnel sain (journal de sa disparition, v34).
+    @ObservationIgnored private var carrierName: (index: UInt32, name: String)?
+    /// Interfaces, pour dire à la disparition de la porteuse vers quoi le repli peut aller.
+    @ObservationIgnored private var lister: InterfaceLister?
+    /// Heure du dernier retour (ou apparition) d'interface en état dégradé : le journal dit, au
+    /// rétablissement, combien de temps la reprise a pris depuis.
+    private var interfaceBackAt: Date?
     /// Dernier battement envoyé à l'extension (relais app fermée, cadrage du 06/12). Horloge qui
     /// compte la veille : au réveil du Mac, le premier tic bat tout de suite.
     private var lastBeat: ContinuousClock.Instant?
@@ -239,11 +259,23 @@ final class TunnelSurveillance {
     }
 
     /// Interface vers laquelle le retour automatique ramènera le tunnel, et dans combien de temps
-    /// environ ; `nil` hors mode Automatique, suspendu, ou rien de mieux classé n'est là.
-    func expectedReturn(carrier: UInt32) -> (target: UInt32, seconds: TimeInterval)? {
+    /// environ ; `nil` hors mode Automatique, suspendu, ou rien de mieux classé n'est là. `express` :
+    /// un retour express est en cours, ses tours sont mesurés en rafale et la question posée après
+    /// chacun (essai : « 3 min » annoncées, retour en 1 min 30).
+    func expectedReturn(carrier: UInt32, express: Bool = false) -> (target: UInt32, seconds: TimeInterval)? {
         guard mode == .follow else { return nil }
+        if express { return returner?.expectedReturn(carrier: carrier, expressRounds: ExpressReturn.rounds) }
         // + la question n'est posée qu'un tour sain sur cinq (toutes les 10 s) : 5 s en moyenne.
         return returner?.expectedReturn(carrier: carrier).map { ($0.target, $0.seconds + 5) }
+    }
+
+    /// Interfaces dont le portail captif est à passer. Suivi par le menu.
+    private(set) var portalBlocked: [UInt32] = []
+
+    /// Wi-Fi apparu pendant que le tunnel est au forfait : son portail est-il à passer ? Testé par
+    /// l'interface ; s'il l'est, la surveillance le reteste toutes les 3 s et dit quand il est passé.
+    func portalBlocks(_ interface: UInt32) async -> Bool {
+        await monitor?.suspectPortal(interface) ?? false
     }
 
     static let csvHeader = "ts_utc,epoch_ms,event,consecutive,if_index,verify_ms,outcome,detail"
@@ -268,9 +300,11 @@ final class TunnelSurveillance {
         monitor.onEvent = { [weak self] event in self?.record(event, journal: journal) }
         monitor.onEcho = { [weak self] rtt in self?.onEcho?(rtt) }
         monitor.excuser = RouteChangeExcuser(tunnel: tunnel)
+        monitor.portalChecker = BoundPortalProbe(lister: lister, journal: journal)
         let returner = ReturnAdapter(lister: lister, order: { [weak self] in self?.fallbackOrder ?? .standard },
                                      cleanRounds: { [weak self] in self?.cleanRounds($0) ?? 0 },
                                      nextRoundIn: { [weak self] in self?.nextRoundIn() }, journal: journal)
+        self.lister = lister
         monitor.returner = returner
         self.returner = returner
         if let outage = pendingRelayOutage, Date().timeIntervalSince(outage) <= Self.relayOutageMemory {
@@ -294,6 +328,11 @@ final class TunnelSurveillance {
         task = Task { [weak self] in
             while !Task.isCancelled {
                 let started = ContinuousClock.now
+                // Nom de la porteuse d'un tunnel sain : à la panne, elle n'est plus dans la liste.
+                if monitor.health == .healthy, let carrier = tunnel.lastStatus?.boundIfIndex,
+                   let info = lister.infos.first(where: { $0.index == carrier }) {
+                    self?.carrierName = (carrier, info.displayName)
+                }
                 await monitor.step()
                 self?.refresh(from: monitor)
                 // Intervalle compté d'un départ de sonde au suivant (sinon 3,5 s par écho perdu).
@@ -363,6 +402,8 @@ final class TunnelSurveillance {
         pathWatcher = nil
         returner = nil
         monitor = nil
+        waitingForNetwork = false
+        portalBlocked = []
         refusedReturn = nil
         backup = nil
         isRunning = false
@@ -386,12 +427,19 @@ final class TunnelSurveillance {
         misses = monitor.consecutiveMisses
         if monitor.consecutiveMisses == 0, monitor.health == .healthy { lastEchoAt = Date() }
         health = monitor.health
+        notePortals()
+        if waitingForNetwork != monitor.waitingForNetwork { waitingForNetwork = monitor.waitingForNetwork }
         switch monitor.health {
         case .healthy: healthLabel = "saine"
         case .suspect(let n): healthLabel = "suspecte (\(n) échec\(n > 1 ? "s" : ""))"
         case .recovering: healthLabel = "réaction en cours"
-        case .degraded: healthLabel = "TUNNEL DÉGRADÉ"
+        case .degraded: healthLabel = monitor.waitingForNetwork ? "en attente (aucune connexion)" : "TUNNEL DÉGRADÉ"
         }
+    }
+
+    private func notePortals() {
+        let blocked = monitor?.portalBlocked ?? []
+        if portalBlocked != blocked { portalBlocked = blocked }
     }
 
     /// Appelé à chaque événement de la surveillance, pour le journal des événements typés (étape 4).
@@ -400,6 +448,7 @@ final class TunnelSurveillance {
     @ObservationIgnored var onEcho: ((Double?) -> Void)?
 
     private func record(_ event: MonitorEvent, journal: Journal) {
+        notePortals()
         onMonitorEvent?(event)
         // Deux textes : `text` pour le journal, en français (I4), et `shown`, traduit, que le menu
         // affiche tant que le tunnel est dégradé (lot 2bis). Les raisons et résultats techniques
@@ -412,6 +461,7 @@ final class TunnelSurveillance {
             return   // pas de ligne de journal par écho perdu
         case .down(let n):
             refusedReturn = nil
+            interfaceBackAt = nil
             text = "PANNE détectée après \(n) échos perdus"
             shown = String(localized: "PANNE détectée après \(n) échos perdus")
             append(event: "down", consecutive: n, detail: "")
@@ -427,10 +477,13 @@ final class TunnelSurveillance {
             append(event: "switch", ifIndex: target, outcome: outcome.rawValue, detail: "")
         case .degraded(let reason):
             text = "TUNNEL DÉGRADÉ : \(reason)"
-            shown = String(localized: "TUNNEL DÉGRADÉ : \(reason)")
+            // Seule interface de repli derrière un portail : ce qu'il y a à faire.
+            shown = portalBlocked.isEmpty ? String(localized: "TUNNEL DÉGRADÉ : \(reason)") : Self.portalHint
             append(event: "degraded", detail: reason)
         case .recovered(let how, _):
-            text = "tunnel rétabli (\(how))"
+            let since = interfaceBackAt.map { String(format: " · %.1f s après le retour de l'interface", Date().timeIntervalSince($0)) } ?? ""
+            interfaceBackAt = nil
+            text = "tunnel rétabli (\(how))\(since)"
             shown = String(localized: "tunnel rétabli (\(how))")
             append(event: "recovered", detail: how)
         case .excused(let reason):
@@ -439,9 +492,40 @@ final class TunnelSurveillance {
             append(event: "excused", detail: reason)
         case .carrierLost(let interface):
             refusedReturn = nil
-            text = "interface porteuse \(interface) disparue : repli sans relance"
-            shown = String(localized: "interface porteuse \(interface) disparue : repli sans relance")
+            // « Wi-Fi perdu (interface 5) · aucune autre connexion » ou « · repli vers « iPhone » ».
+            let name = carrierName.flatMap { $0.index == interface ? $0.name : nil } ?? "interface"
+            let others = (lister?.infos).map { infos in
+                fallbackOrder.candidates(infos, excluding: interface).compactMap { index in
+                    infos.first { $0.index == index }?.displayName
+                }
+            } ?? []
+            if others.isEmpty {
+                text = "\(name) perdu (interface \(interface)) · aucune autre connexion"
+                shown = String(localized: "\(name) perdu (interface \(interface)) · aucune autre connexion")
+            } else {
+                let list = others.map { "« \($0) »" }.joined(separator: ", ")
+                text = "\(name) perdu (interface \(interface)) · repli vers \(list)"
+                shown = String(localized: "\(name) perdu (interface \(interface)) · repli vers \(list)")
+            }
             append(event: "carrier_lost", ifIndex: interface, detail: "")
+        case .interfaceBack(let interface, let appeared):
+            interfaceBackAt = Date()
+            text = "interface \(interface) \(appeared ? "apparue" : "revenue") · sonde immédiate"
+            shown = appeared ? String(localized: "interface \(interface) apparue · sonde immédiate")
+                : String(localized: "interface \(interface) revenue · sonde immédiate")
+            append(event: "interface_back", ifIndex: interface, detail: appeared ? "appeared" : "back")
+        case .waiting(let reason):
+            text = "en attente · \(reason)"
+            shown = Self.noNetworkHint
+            append(event: "waiting", detail: reason)
+        case .portal(let interface, let passed):
+            // Le portail explique le retour refusé : le menu parle du portail, puis plus de rien.
+            if refusedReturn?.target == interface { refusedReturn = nil }
+            text = passed ? "portail de l'interface \(interface) passé"
+                : "portail à passer sur l'interface \(interface) (la fenêtre de macOS s'ouvre d'elle-même) · "
+                    + "plus de pré-vol vers elle, test toutes les \(Int(CaptivePortalWatch.recheck)) s"
+            shown = passed ? String(localized: "portail de l'interface \(interface) passé") : Self.portalHint
+            append(event: passed ? "portal_passed" : "portal", ifIndex: interface, detail: "")
         case .returned(let target, let outcome):
             refusedReturn = outcome == .committed ? nil : RefusedReturn(target: target, at: Date())
             if outcome == .committed {
@@ -455,6 +539,10 @@ final class TunnelSurveillance {
         lastEventShown = shown
         journal.log("surveillance : \(text)")
     }
+
+    static var noNetworkHint: String { String(localized: "Pas de connexion") }
+
+    static var portalHint: String { String(localized: "Passe le portail de ce réseau (la fenêtre de macOS s'ouvre d'elle-même)") }
 
     private func append(event: String, consecutive: Int? = nil, ifIndex: UInt32? = nil,
                         verifyMs: Double? = nil, outcome: String = "", detail: String) {

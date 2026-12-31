@@ -90,7 +90,34 @@ private struct GeneralSection: View {
         } footer: {
             Text("Le choix se fait dans le menu de la barre des menus ou dans l'Aperçu.")
         }
+        Section {} footer: {
+            // Version de l'app et de l'extension : celle en service si le tunnel a
+            // répondu, sinon celle embarquée dans l'app ; un écart entre les deux est signalé.
+            Text(verbatim: versionLine)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
     }
+
+    private var versionLine: String {
+        let info = Bundle.main.infoDictionary
+        let app = BundleVersion(version: info?["CFBundleShortVersionString"] as? String, build: info?["CFBundleVersion"] as? String)
+        let status = model.tunnel.lastStatus
+        let running = BundleVersion(version: status?.extensionVersion, build: status?.extensionBuild)
+        return VersionText.line(app: app, running: running, embedded: Self.embeddedExtension)
+    }
+
+    /// L'extension embarquée dans l'app (`Contents/Library/SystemExtensions`), lue une fois.
+    private static let embeddedExtension: BundleVersion? = {
+        let dir = Bundle.main.bundleURL.appending(path: "Contents/Library/SystemExtensions")
+        let items = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        guard let url = items.first(where: { $0.pathExtension == "systemextension" }),
+              let info = Bundle(url: url)?.infoDictionary else { return nil }
+        return BundleVersion(version: info["CFBundleShortVersionString"] as? String, build: info["CFBundleVersion"] as? String)
+    }()
 
     private func setLoginItem(_ on: Bool) {
         do {

@@ -9,6 +9,20 @@
 // Depuis le 08/12 (défaut D1) : l'état dégradé n'est plus une impasse. En mode Suivi, dès qu'une
 // interface de repli apparaît ou change, la bascule gardée est retentée ; à liste inchangée, elle
 // l'est au rythme lent de la sonde (60 s).
+// Mode Avion coupé puis rallumé, iPhone en USB : l'interface porteuse disparue qui
+// REVIENT, ou une interface de repli qui apparaît, réveille la sonde tout de suite, puis 2 s et 5 s
+// après (une interface USB peut apparaître avant d'être utilisable). Avant, rien ne regardait le
+// retour du porteur : le tunnel a attendu la sonde espacée, une minute après la fin du mode Avion.
+// Portail captif : un pré-vol refusé vers une interface qui
+// peut avoir un portail fait tester celui-ci PAR cette interface (`PortalChecking`). Portail
+// constaté : l'interface sort du repli (plus de pré-vols à chaque tour, il y en avait eu 12 en une
+// minute), il est retesté toutes les 3 s, et la bascule part dès qu'il est passé.
+// Porteuse disparue et AUCUNE connexion
+// ailleurs (pas d'autre interface utilisable, pas de portail en cours, porteuse pas revenue), ce
+// n'est pas une panne du tunnel : « en attente » (`waitingForNetwork`), pas d'alerte. macOS ne
+// distingue pas un Wi-Fi coupé à la main d'un réseau perdu (relevé : la radio reste
+// allumée, seul le lien tombe) ; la règle ne regarde donc que le réseau disponible. Une connexion
+// qui apparaît sans que le tunnel y passe en `networkGrace` s, ou un portail : retour au dégradé.
 //
 // Né du trou noir mesuré le 30/11 : 6 min sans rien recevoir sur le lien mobile, sans aucune
 // erreur locale ; le hub n'envoie pas de keepalive, seule une sonde active le voit.
@@ -56,16 +70,39 @@ public enum MonitorEvent: Sendable, Equatable {
     case carrierLost(interface: UInt32)
     /// Retour automatique tenté vers une interface mieux classée redevenue fiable (mode Suivi).
     case returned(to: UInt32, outcome: SwitchOutcome)
+    /// État dégradé : l'interface porteuse disparue est revenue (`appeared` faux), ou une interface
+    /// de repli est apparue (`appeared` vrai). La sonde repart tout de suite, en rafale courte.
+    case interfaceBack(interface: UInt32, appeared: Bool)
+    /// Portail captif d'une interface de repli : constaté (`passed` faux, l'interface est écartée
+    /// du repli) ou passé (`passed` vrai, la bascule est retentée tout de suite si le tunnel est en
+    /// panne ; sinon le retour vers elle est à l'appelant).
+    case portal(interface: UInt32, passed: Bool)
+    /// En panne, mais faute de toute connexion (porteuse disparue, rien d'autre) : pas d'alerte.
+    /// La sonde continue comme en état dégradé ; un `degraded` suit si une connexion apparaît sans
+    /// que le tunnel y passe.
+    case waiting(reason: String)
+}
+
+/// Portail captif d'une interface. Optionnel : sans lui, rien ne change.
+@MainActor
+public protocol PortalChecking: Sendable {
+    /// L'interface peut-elle avoir un portail (un Wi-Fi) ?
+    func mayHavePortal(_ interface: UInt32) async -> Bool
+    /// Test du portail PAR cette interface, hors du tunnel (comme la fenêtre de macOS).
+    func check(_ interface: UInt32) async -> PortalVerdict
 }
 
 @MainActor
 public protocol TunnelReturning: Sendable {
     /// Interface vers laquelle ramener le tunnel maintenant, ou `nil` (voir `ReturnPolicy`).
-    func returnTarget(carrier: UInt32) async -> UInt32?
+    /// `blocked` : interfaces dont le portail captif est en test ou à passer, jamais choisies.
+    func returnTarget(carrier: UInt32, blocked: Set<UInt32>) async -> UInt32?
     /// Une panne vient d'être constatée.
     func outageHappened()
-    /// Un retour vient d'être tenté.
-    func returnAttempted(committed: Bool)
+    /// Un retour vient d'être tenté vers `target`.
+    func returnAttempted(to target: UInt32, committed: Bool)
+    /// Portail captif d'une interface : constaté (`passed` faux) ou passé.
+    func portalSeen(_ interface: UInt32, passed: Bool)
 }
 
 @MainActor
@@ -108,6 +145,9 @@ public struct MonitorConfig: Sendable, Equatable {
     public var verifyBudget: Duration
     /// Délais successifs entre deux sondes en état dégradé (le dernier se répète).
     public var degradedBackoff: [Duration]
+    /// Rafale après le retour ou l'apparition d'une interface en état dégradé : écarts entre les
+    /// sondes qui suivent la sonde immédiate (2 s puis 3 s : sondes à 0, 2 et 5 s).
+    public var wakeBurst: [Duration]
 
     /// Valeurs tranchées le 30/11 (T1 : 2 s × 3 ; T5 : 2 s sur toutes les interfaces).
     public static let standard = MonitorConfig(
@@ -115,15 +155,18 @@ public struct MonitorConfig: Sendable, Equatable {
         failureThreshold: 3,
         probeTimeout: .milliseconds(1500),
         verifyBudget: .seconds(2),
-        degradedBackoff: [.seconds(2), .seconds(4), .seconds(8), .seconds(16), .seconds(32), .seconds(60)]
+        degradedBackoff: [.seconds(2), .seconds(4), .seconds(8), .seconds(16), .seconds(32), .seconds(60)],
+        wakeBurst: [.seconds(2), .seconds(3)]
     )
 
-    public init(interval: Duration, failureThreshold: Int, probeTimeout: Duration, verifyBudget: Duration, degradedBackoff: [Duration]) {
+    public init(interval: Duration, failureThreshold: Int, probeTimeout: Duration, verifyBudget: Duration, degradedBackoff: [Duration],
+                wakeBurst: [Duration] = [.seconds(2), .seconds(3)]) {
         self.interval = interval
         self.failureThreshold = failureThreshold
         self.probeTimeout = probeTimeout
         self.verifyBudget = verifyBudget
         self.degradedBackoff = degradedBackoff
+        self.wakeBurst = wakeBurst
     }
 }
 
@@ -159,6 +202,30 @@ public final class TunnelMonitor {
     /// Interfaces de repli essayées sans succès lors de la dernière tentative ; `nil` hors mode
     /// Suivi. Sert à ne pas rejouer à chaque tour les mêmes bascules refusées.
     private var triedFallbacks: [UInt32]?
+    /// Réveil : une sonde est demandée tout de suite, la boucle ne dort pas.
+    private var wakeRequested = false
+    /// Écarts restants de la rafale en cours, après la sonde immédiate ; vide hors rafale.
+    private var burst: [Duration] = []
+    /// Anti-tempête : une nouvelle rafale n'est permise qu'après une sonde ordinaire. Une interface
+    /// qui clignote ne fait donc pas plus d'une rafale par pas de la sonde dégradée.
+    private var burstArmed = true
+    /// Le porteur a été vu inutilisable : son retour est un signal.
+    private var carrierMissing = false
+    /// Sommeil en cours de la boucle, que le réveil interrompt.
+    private var sleeper: Task<Void, Never>?
+    /// Optionnel : test du portail captif d'une interface de repli (voir `PortalChecking`).
+    public var portalChecker: PortalChecking?
+    /// Horloge des portails (remplacée dans les tests).
+    public var now: () -> Date = { Date() }
+    public private(set) var portals = CaptivePortalWatch()
+    /// Test de portail lancé d'un tunnel sain, sans retenir la sonde.
+    private(set) var portalTask: Task<Void, Never>?
+    /// En panne faute de toute connexion : ce n'est pas le tunnel, pas d'alerte (v34).
+    public private(set) var waitingForNetwork = false
+    /// En attente, une connexion est là sans que le tunnel y passe : au-delà de ce délai, dégradé
+    /// (regardé à chaque tour de la sonde dégradée : 2, 4, 8, 16 s… donc entre 20 et 30 s).
+    public static let networkGrace: TimeInterval = 20
+    private var networkSince: Date?
 
     public init(
         echo: EchoProbing,
@@ -183,8 +250,12 @@ public final class TunnelMonitor {
     /// Délai avant le prochain tour : l'intervalle normal, ou l'espacement en état dégradé.
     public var nextDelay: Duration {
         guard health == .degraded else { return config.interval }
+        if wakeRequested { return .zero }
+        if let gap = burst.first { return gap }
         let steps = config.degradedBackoff
-        return steps.isEmpty ? config.interval : steps[min(degradedStep, steps.count - 1)]
+        let delay = steps.isEmpty ? config.interval : steps[min(degradedStep, steps.count - 1)]
+        // Portail à passer : il est retesté à son rythme, pas à celui de la sonde espacée.
+        return portals.excluded.isEmpty ? delay : min(delay, .seconds(CaptivePortalWatch.recheck))
     }
 
     /// Boucle de surveillance, jusqu'à annulation de la tâche.
@@ -199,9 +270,14 @@ public final class TunnelMonitor {
     /// Attend le prochain tour en comptant l'intervalle d'un départ de sonde au suivant. Un écho
     /// perdu consomme son délai d'expiration (1,5 s) : dormir ensuite l'intervalle entier ferait
     /// des tours de 3,5 s et une détection en 11 s au lieu de 6 (mesuré au banc du 30/11).
+    /// Un réveil (`interfaceBack`) interrompt ce sommeil.
     public func sleepUntilNextStep(startedAt started: ContinuousClock.Instant) async {
         let remaining = Self.remainingDelay(nextDelay, elapsed: ContinuousClock.now - started)
-        if remaining > .zero { try? await Task.sleep(for: remaining) }
+        guard remaining > .zero else { return }
+        let nap = Task { _ = try? await Task.sleep(for: remaining) }
+        sleeper = nap
+        await withTaskCancellationHandler { await nap.value } onCancel: { nap.cancel() }
+        sleeper = nil
     }
 
     static func remainingDelay(_ delay: Duration, elapsed: Duration) -> Duration {
@@ -222,6 +298,28 @@ public final class TunnelMonitor {
     /// Un tour : une sonde, et la réaction si le seuil de panne est atteint.
     public func step() async {
         guard !isPaused else { return }
+        if portalChecker != nil, !portals.excluded.isEmpty {
+            if health == .degraded {
+                await checkPortals()
+                if health == .healthy { return }
+            } else if portalTask == nil {
+                portalTask = Task { [weak self] in
+                    await self?.checkPortals()
+                    self?.portalTask = nil
+                }
+            }
+        }
+        // Sonde d'une rafale de réveil : elle ne fait pas avancer l'espacement de la sonde dégradée.
+        let burstProbe: Bool
+        if wakeRequested {
+            wakeRequested = false
+            burstProbe = true
+        } else if health == .degraded, !burst.isEmpty {
+            burst.removeFirst()
+            burstProbe = true
+        } else {
+            burstProbe = false
+        }
         let reply = await echo.echo(to: tunnelHost, interfaceIndex: nil, timeout: config.probeTimeout)
         onEcho(reply)
         // Une réaction a pu démarrer pendant l'attente de l'écho (`carrierLost`) : elle décide seule
@@ -230,10 +328,13 @@ public final class TunnelMonitor {
         if let rtt = reply {
             lastRttMs = rtt
             let wasDown = health == .degraded || consecutiveMisses > 0
-            if health == .degraded { onEvent(.recovered(by: "sonde")) }
+            if health == .degraded { onEvent(.recovered(by: burstProbe ? "sonde après le retour de l'interface" : "sonde")) }
             if wasDown { consecutiveMisses = 0 }
             health = .healthy
             degradedStep = 0
+            waitingForNetwork = false
+            networkSince = nil
+            endBurst()
             // Retour vers l'interface préférée : seulement d'un tunnel déjà sain au tour précédent.
             healthySteps = wasDown ? 0 : healthySteps + 1
             if healthySteps >= Self.returnCheckEvery {
@@ -250,8 +351,12 @@ public final class TunnelMonitor {
         consecutiveMisses += 1
         onEvent(.miss(consecutive: consecutiveMisses))
         if health == .degraded {
-            degradedStep = min(degradedStep + 1, max(config.degradedBackoff.count - 1, 0))
+            if !burstProbe {
+                degradedStep = min(degradedStep + 1, max(config.degradedBackoff.count - 1, 0))
+                burstArmed = true
+            }
             await retryFallback()
+            await watchNetwork()
             return
         }
         guard consecutiveMisses >= config.failureThreshold else {
@@ -267,9 +372,12 @@ public final class TunnelMonitor {
     /// attendre trois échos perdus (6 s). Sans effet si le porteur est toujours là, si le tunnel
     /// n'est pas épinglé, ou si une réaction est déjà en cours ou a déjà échoué.
     public func carrierLost() async {
-        // Déjà dégradé : ce changement d'interfaces est peut-être le repli qui manquait.
+        // Déjà dégradé : ce changement d'interfaces est peut-être le repli qui manquait, ou le
+        // retour du porteur (réveil de la sonde).
         if health == .degraded {
+            let known = triedFallbacks ?? []
             await retryFallback()
+            await wakeIfInterfaceBack(known: known)
             return
         }
         guard canReactToCarrierLoss else { return }
@@ -278,6 +386,44 @@ public final class TunnelMonitor {
         // L'état a pu changer pendant ces deux questions.
         guard canReactToCarrierLoss else { return }
         await react()
+    }
+
+    /// État dégradé : si le porteur disparu est revenu, ou si une interface de repli est apparue
+    /// (mode Suivi ; `known` = la liste d'avant ce changement), sonde tout de suite puis à 2 et 5 s,
+    /// et l'espacement de la sonde dégradée repart du début. Pas de nouvelle rafale tant que la
+    /// précédente n'est pas finie et qu'aucune sonde ordinaire n'a eu lieu depuis.
+    private func wakeIfInterfaceBack(known: [UInt32]) async {
+        guard health == .degraded, !isPaused else { return }
+        let current = await interfaces.currentInterface()
+        var signal: (interface: UInt32, appeared: Bool)?
+        if current != 0 {
+            let usable = await interfaces.isUsable(current)
+            if !usable {
+                carrierMissing = true
+            } else if carrierMissing {
+                signal = (current, false)
+            }
+        }
+        if signal == nil, mode == .follow,
+           let new = await fallbacks(excluding: current).first(where: { !known.contains($0) }) {
+            signal = (new, true)
+        }
+        // L'état a pu changer pendant ces questions.
+        guard let signal, health == .degraded, !isPaused, burstArmed, burst.isEmpty, !wakeRequested else { return }
+        if !signal.appeared { carrierMissing = false }
+        burstArmed = false
+        degradedStep = 0
+        burst = config.wakeBurst
+        wakeRequested = true
+        onEvent(.interfaceBack(interface: signal.interface, appeared: signal.appeared))
+        sleeper?.cancel()
+    }
+
+    private func endBurst() {
+        wakeRequested = false
+        burst = []
+        burstArmed = true
+        carrierMissing = false
     }
 
     private var canReactToCarrierLoss: Bool {
@@ -295,21 +441,32 @@ public final class TunnelMonitor {
 
     /// Mode Suivi, tunnel sain : si une interface mieux classée est redevenue fiable, le tunnel y
     /// retourne par une bascule gardée. Ratée, elle revient seule sur l'interface de départ.
+    /// Jamais vers une interface dont le portail n'est pas passé :
+    /// ce portail laissait sortir le ping, donc le score et le pré-vol étaient bons, mais pas le
+    /// tunnel ; le retour ordinaire, qui ne regardait pas le portail, a coupé 3 s de trafic.
     @discardableResult
     private func considerReturn() async -> SwitchOutcome? {
         guard mode == .follow, let returner else { return nil }
         let current = await interfaces.currentInterface()
-        guard current != 0, let target = await returner.returnTarget(carrier: current) else { return nil }
+        guard current != 0,
+              let target = await returner.returnTarget(carrier: current, blocked: portals.excluded) else { return nil }
         // `recovering` le temps de la bascule : un signal de porteur disparu n'ouvre pas une
-        // seconde réaction par-dessus.
-        guard health == .healthy, !isPaused else { return nil }
+        // seconde réaction par-dessus. Un test de portail a pu commencer pendant la question.
+        guard health == .healthy, !isPaused, !portals.excluded.contains(target) else { return nil }
         health = .recovering
         let outcome = await switcher.switchTo(target: target, from: current)
-        returner.returnAttempted(committed: outcome == .committed)
+        returner.returnAttempted(to: target, committed: outcome == .committed)
         onEvent(.returned(to: target, outcome: outcome))
         // Quelle que soit l'issue, les échos suivants disent l'état réel du tunnel.
         health = .healthy
         consecutiveMisses = 0
+        // Raté : un portail encore inconnu, peut-être. Testé à part, sans retenir la sonde.
+        if outcome != .committed, portalChecker != nil, portalTask == nil {
+            portalTask = Task { [weak self] in
+                _ = await self?.suspectPortal(target)
+                self?.portalTask = nil
+            }
+        }
         return outcome
     }
 
@@ -324,6 +481,7 @@ public final class TunnelMonitor {
         var carrierGone = false
         if current != 0 { carrierGone = !(await interfaces.isUsable(current)) }
         if carrierGone {
+            carrierMissing = true
             onEvent(.carrierLost(interface: current))
         } else if let error = await rebinder.rebind() {
             // Palier 1 : relance sur un nouveau port local, même interface (tous les modes).
@@ -341,7 +499,7 @@ public final class TunnelMonitor {
         // Palier 2 : bascule gardée vers une interface de repli (mode Suivi seulement).
         triedFallbacks = nil
         if mode == .follow {
-            let candidates = await interfaces.fallbackCandidates(excluding: current)
+            let candidates = await fallbacks(excluding: current)
             if await switchToFirstWorking(candidates, from: current) { return }
             triedFallbacks = candidates
         }
@@ -349,6 +507,11 @@ public final class TunnelMonitor {
         // Palier 3 : état dégradé, la sonde continue en s'espaçant.
         health = .degraded
         degradedStep = 0
+        // Porteuse disparue et aucune connexion ailleurs : pas une panne du tunnel (v34).
+        if carrierGone, await noNetwork(carrier: current), health == .degraded {
+            enterWaiting()
+            return
+        }
         let tried = carrierGone ? "interface porteuse disparue" : "relance sans effet"
         let why = mode == .follow
             ? (carrierGone ? "interface porteuse disparue, bascules sans effet" : "relance et bascules sans effet")
@@ -365,24 +528,83 @@ public final class TunnelMonitor {
                 recover(by: "bascule vers l'interface \(candidate)", interface: candidate)
                 return true
             }
+            // Refusée : un portail à passer, peut-être.
+            _ = await suspectPortal(candidate)
         }
         return false
+    }
+
+    /// Interfaces de repli, sans celles dont le portail n'est pas passé.
+    private func fallbacks(excluding current: UInt32) async -> [UInt32] {
+        let excluded = portals.excluded
+        return await interfaces.fallbackCandidates(excluding: current).filter { !excluded.contains($0) }
+    }
+
+    /// Interfaces dont le portail est à passer.
+    public var portalBlocked: [UInt32] { portals.excluded.filter { portals.isBlocked($0) }.sorted() }
+
+    /// Pré-vol refusé vers cette interface, ou Wi-Fi apparu (retour express) : teste son portail
+    /// s'il n'est pas déjà connu. Rend vrai si un portail bloque l'interface.
+    @discardableResult
+    public func suspectPortal(_ interface: UInt32) async -> Bool {
+        guard let portalChecker else { return false }
+        guard await portalChecker.mayHavePortal(interface), portals.suspect(interface) else {
+            return portals.isBlocked(interface)
+        }
+        await portalVerdict(interface, await portalChecker.check(interface))
+        return portals.isBlocked(interface)
+    }
+
+    /// Reteste les portails constatés dont c'est l'heure (toutes les 3 s). Portail passé, tunnel en
+    /// panne : la bascule vers cette interface part tout de suite.
+    public func checkPortals() async {
+        guard let portalChecker else { return }
+        for interface in portals.due(now: now()) {
+            guard await interfaces.isUsable(interface) else {
+                portals.forget(interface)
+                continue
+            }
+            await portalVerdict(interface, await portalChecker.check(interface))
+        }
+    }
+
+    private func portalVerdict(_ interface: UInt32, _ verdict: PortalVerdict) async {
+        switch portals.result(interface, verdict, now: now()) {
+        case .blocked:
+            returner?.portalSeen(interface, passed: false)
+            onEvent(.portal(interface: interface, passed: false))
+        case .passed:
+            returner?.portalSeen(interface, passed: true)
+            onEvent(.portal(interface: interface, passed: true))
+            guard mode == .follow, health == .degraded, !isPaused else { return }
+            let current = await interfaces.currentInterface()
+            guard health == .degraded, !isPaused else { return }
+            health = .recovering
+            if await switchToFirstWorking([interface], from: current) { return }
+            health = .degraded
+        case .clear, .none:
+            break
+        }
     }
 
     /// État dégradé, mode Suivi : retente le repli (défaut D1 du 08/12). Au réveil du Mac au
     /// Starbucks, ni le Wi-Fi ni l'iPhone n'étaient prêts à l'instant de la panne ; l'iPhone l'est
     /// devenu quelques secondes après, et le tunnel est resté 28 s sans lien parce que plus rien ne
     /// regardait les interfaces. Liste de repli changée : tentative tout de suite, et la sonde
-    /// repart du délai court. Liste inchangée (mêmes bascules déjà refusées) : seulement une fois
-    /// la sonde arrivée à son rythme le plus lent.
+    /// repart du délai court.
+    ///
+    /// Liste inchangée : nouvelle tentative à chaque tour de la sonde, qui s'espace seule (2, 4, 8,
+    /// 16, 32 s, puis toutes les 60 s). Essai : Wi-Fi coupé, l'iPhone branché en USB était
+    /// là mais pas encore prêt (pré-vol refusé en 1,6 s) ; n'y revenir qu'au rythme le plus lent,
+    /// c'était plus d'une minute sans tunnel alors que l'iPhone répondait quelques secondes après.
+    /// Un pré-vol refusé ne coûte que trois échos, sur un tunnel déjà en panne.
     private func retryFallback() async {
         guard mode == .follow, health == .degraded, !isPaused else { return }
         let current = await interfaces.currentInterface()
-        let candidates = await interfaces.fallbackCandidates(excluding: current)
+        let candidates = await fallbacks(excluding: current)
         let changed = candidates != triedFallbacks
-        let slowest = max(config.degradedBackoff.count - 1, 0)
-        guard !candidates.isEmpty, changed || degradedStep >= slowest else {
-            if changed { triedFallbacks = candidates }
+        guard !candidates.isEmpty else {
+            triedFallbacks = candidates
             return
         }
         // L'état a pu changer pendant ces deux questions.
@@ -394,10 +616,59 @@ public final class TunnelMonitor {
         if changed { degradedStep = 0 }
     }
 
+    /// Aucune connexion : pas d'autre interface utilisable, pas de portail en cours, porteuse absente.
+    private func noNetwork(carrier: UInt32) async -> Bool {
+        guard portals.excluded.isEmpty, await interfaces.fallbackCandidates(excluding: carrier).isEmpty else { return false }
+        if carrier == 0 { return true }
+        return !(await interfaces.isUsable(carrier))
+    }
+
+    private func enterWaiting() {
+        waitingForNetwork = true
+        networkSince = nil
+        onEvent(.waiting(reason: "aucune connexion disponible"))
+    }
+
+    private func endWaiting(reason: String) {
+        guard waitingForNetwork else { return }
+        waitingForNetwork = false
+        networkSince = nil
+        onEvent(.degraded(reason: reason))
+    }
+
+    /// État dégradé, à chaque tour : en attente, une connexion apparue sans que le tunnel y passe
+    /// au-delà de `networkGrace` (ou un portail) → dégradé et alerte ; dégradé après la perte de
+    /// la porteuse, plus aucune connexion nulle part → en attente (l'alerte est retirée).
+    private func watchNetwork() async {
+        guard health == .degraded, !isPaused else { return }
+        let current = await interfaces.currentInterface()
+        let none = await noNetwork(carrier: current)
+        guard health == .degraded, !isPaused else { return }
+        if waitingForNetwork {
+            if !portals.excluded.isEmpty {
+                endWaiting(reason: "portail à passer")
+                return
+            }
+            if none {
+                networkSince = nil
+                return
+            }
+            let since = networkSince ?? now()
+            networkSince = since
+            guard now().timeIntervalSince(since) >= Self.networkGrace else { return }
+            endWaiting(reason: "connexion disponible, tunnel non rétabli en \(Int(Self.networkGrace)) s")
+        } else if carrierMissing, none {
+            enterWaiting()
+        }
+    }
+
     private func recover(by how: String, interface: UInt32? = nil) {
+        waitingForNetwork = false
+        networkSince = nil
         consecutiveMisses = 0
         degradedStep = 0
         health = .healthy
+        endBurst()
         onEvent(.recovered(by: how, interface: interface))
     }
 }

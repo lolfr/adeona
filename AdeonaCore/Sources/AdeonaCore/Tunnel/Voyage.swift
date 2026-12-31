@@ -44,8 +44,26 @@ public enum Voyage {
 
     /// Routes IPv4 annoncées par le tunnel pendant le mode.
     public static var routesIPv4: [String] { complement(of: localIPv4, bits: 32) }
-    /// Routes IPv6 annoncées par le tunnel pendant le mode : l'Internet IPv6 seul (`internetIPv6`).
+    /// Routes IPv6 annoncées par le tunnel pendant le mode, sans le préfixe NAT64 (hub inconnu).
     public static var routesIPv6: [String] { [internetIPv6] }
+
+    /// Préfixe NAT64 bien connu (RFC 6052), celui des réseaux mobiles IPv6 seuls avec CLAT.
+    public static let nat64Prefix = "64:ff9b::/96"
+
+    /// Routes IPv6 du mode, préfixe NAT64 compris, sauf l'adresse NAT64 de chaque hub.
+    ///
+    /// Essai (iPhone sur un réseau mobile en IPv6 seul) : macOS traduit lui-même une adresse IPv4
+    /// LITTÉRALE vers ce préfixe (`curl https://1.1.1.1` partait vers `64:ff9b::101:101`) ; hors des
+    /// routes du mode, ce trafic sortait en direct, adresse de l'opérateur visible : une fuite. Mais
+    /// tout le préfixe dans le tunnel, c'était la boucle (version 14) : les paquets du
+    /// tunnel vers le hub y repassaient. D'où le préfixe entier SAUF l'adresse NAT64 du hub.
+    /// Le hub ne relaie pas l'IPv6 : ce trafic est jeté (fermé plutôt que fuyant). Sans adresse IPv4
+    /// connue du hub (point d'accès donné par un nom), on garde l'ancienne règle, sans le préfixe.
+    public static func routesIPv6(hubIPv4: [String]) -> [String] {
+        let hubs = hubIPv4.filter { !$0.contains(":") }.map { "64:ff9b::\($0)/128" }
+        guard !hubs.isEmpty, let scope = Prefix(nat64Prefix) else { return routesIPv6 }
+        return [internetIPv6] + complement(of: hubs, bits: 128, within: scope)
+    }
 
     // MARK: - Portail (T5)
 
@@ -62,6 +80,11 @@ public enum Voyage {
     /// Tout l'espace d'adresses (`bits` = 32 ou 128) moins `excluded`, en préfixes les plus larges
     /// possibles. Préfixes illisibles ignorés.
     public static func complement(of excluded: [String], bits: Int) -> [String] {
+        complement(of: excluded, bits: bits, within: Prefix(bytes: [UInt8](repeating: 0, count: bits / 8), length: 0))
+    }
+
+    /// `scope` moins `excluded`, en préfixes les plus larges possibles.
+    static func complement(of excluded: [String], bits: Int, within scope: Prefix) -> [String] {
         let parsed = excluded.compactMap { Prefix($0) }.filter { $0.bytes.count * 8 == bits }
         var result: [Prefix] = []
         func walk(_ prefix: Prefix) {
@@ -74,7 +97,7 @@ public enum Voyage {
             walk(left)
             walk(right)
         }
-        walk(Prefix(bytes: [UInt8](repeating: 0, count: bits / 8), length: 0))
+        walk(scope)
         return result.map(\.description)
     }
 
@@ -139,12 +162,184 @@ public enum Voyage {
     }
 }
 
+/// Par où le mode Voyage sort sur Internet.
+/// - `relay` : par le hub lui-même. Le choix courant : le plus souple, la latence la plus basse, et il
+///   ne dépend pas de la maison.
+/// - `home` : le hub renvoie le trafic à la maison, qui le fait sortir par sa box (adresse
+///   résidentielle du pays de la maison : le streaming). Choix délibéré, le temps d'une séance : il
+///   n'est pas gardé quand le mode s'éteint ou se suspend à la maison.
+/// Allumage du mode Voyage au montage du tunnel : le
+/// mode demandé ne s'allume qu'après la PREMIÈRE décision « maison ou pas » de la reconnaissance de
+/// la maison. Sans cette attente, lancé à la maison, il s'allumait environ 4 s (tout Internet par le
+/// hub, DNS du hub posé puis retiré) avant que la maison soit prouvée.
+/// Hors de la maison, la décision tombe vite (réseau de la maison absent : au premier événement de
+/// chemin ; preuve TLS échouée : au plus 2 s) ; à la maison, il faut la preuve puis 5 s stables, soit
+/// 6 à 7 s mesurées. `maxWait` borne l'attente si rien ne tombe.
+/// Une fois la première décision tombée, le portillon reste ouvert pour toute la montée : les
+/// changements suivants (arrivée, départ) passent par la suspension ordinaire.
+public struct VoyageStartGate: Sendable, Equatable {
+    /// Décision maison mesurée à 6,5 s au lancement ; marge pour une preuve lente.
+    public static let maxWait: TimeInterval = 12
+
+    public enum Verdict: Sendable, Equatable { case home, away, timedOut }
+    public enum Answer: Sendable, Equatable {
+        /// Allumer maintenant (décision connue, ou délai maximum déjà passé).
+        case now
+        /// Attendre la décision ; l'allumage viendra de `decided` ou de `tick`.
+        case wait
+    }
+    public enum Action: Sendable, Equatable {
+        case none
+        /// Ailleurs (ou délai maximum dépassé) : allumer le mode demandé.
+        case turnOn(waitedMs: Double, timedOut: Bool)
+        /// Maison prouvée : le mode demandé reste suspendu dès le montage.
+        case suspended(waitedMs: Double)
+    }
+
+    public private(set) var verdict: Verdict?
+    /// Demande d'allumage en attente, depuis.
+    public private(set) var waitingSince: Date?
+    /// Durée de la dernière attente, pour le journal.
+    public private(set) var waitedMs: Double?
+
+    public init() {}
+
+    public var isWaiting: Bool { waitingSince != nil }
+
+    /// Demande d'allumage.
+    public mutating func request(now: Date) -> Answer {
+        guard verdict == nil else { return .now }
+        if waitingSince == nil { waitingSince = now }
+        return .wait
+    }
+
+    /// Première décision de la reconnaissance de la maison (les suivantes sont ignorées).
+    public mutating func decided(home: Bool, now: Date) -> Action {
+        guard verdict == nil else { return .none }
+        verdict = home ? .home : .away
+        guard let since = waitingSince else { return .none }
+        waitingSince = nil
+        let ms = now.timeIntervalSince(since) * 1000
+        waitedMs = ms
+        return home ? .suspended(waitedMs: ms) : .turnOn(waitedMs: ms, timedOut: false)
+    }
+
+    /// Délai maximum : allumer quand même.
+    public mutating func tick(now: Date) -> Action {
+        guard verdict == nil, let since = waitingSince, now.timeIntervalSince(since) >= Self.maxWait else { return .none }
+        verdict = .timedOut
+        waitingSince = nil
+        let ms = now.timeIntervalSince(since) * 1000
+        waitedMs = ms
+        return .turnOn(waitedMs: ms, timedOut: true)
+    }
+
+    /// Le mode n'est plus demandé : l'attente s'arrête, rien ne s'allumera.
+    public mutating func cancel() { waitingSince = nil }
+}
+
+/// Réglages réseau du mode Voyage face à la maison (défaut : retour sur le Wi-Fi de la
+/// maison, mode suspendu, sortie redevenue directe, mais DNS système resté sur le résolveur du hub).
+public enum VoyageSettings {
+    /// Les réglages sont construits « Voyage » seulement si le mode est appliqué ET que la maison
+    /// n'est pas reconnue. Dès la maison prouvée, plus aucune construction n'y remet les routes ni
+    /// les résolveurs du mode, même pendant la seconde où l'extinction est en cours (`adapter.update`)
+    /// et où `on` est encore vrai : c'est dans cette fenêtre qu'une demande arrivée en même temps
+    /// (retrait du split, changement de sortie) reposait les résolveurs du mode.
+    public static func voyageBuild(on: Bool, homeRecognized: Bool) -> Bool { on && !homeRecognized }
+
+    /// Des réglages SANS DNS ne retirent pas des résolveurs posés auparavant (constaté avec
+    /// WireGuardKit) : passer de « avec » à « sans » exige d'effacer d'abord
+    /// les réglages (`setTunnelNetworkSettings(nil)`).
+    public static func clearsFirst(hadDNS: Bool, willHaveDNS: Bool) -> Bool { hadDNS && !willHaveDNS }
+}
+
+public enum VoyageExit: String, Codable, Sendable, CaseIterable {
+    case relay
+    case home
+}
+
+/// Surveillance de la sortie Maison. Valeurs pures : l'app fait les essais
+/// toutes les `interval` secondes et applique ce qui en sort.
+/// - Sortie Maison en service : Internet est essayé par le tunnel. Après
+///   `failuresBeforeFallback` échecs de suite ALORS QUE le tunnel répond, la maison est déclarée
+///   muette : retour d'office au relais (`fallBack`). Un échec tunnel en panne n'est pas compté :
+///   ce n'est pas la maison qui manque.
+/// - Après ce repli, la maison est essayée à son tour ; après `successesBeforeOffer` réponses de
+///   suite, le retour est PROPOSÉ (`offerReturn`), jamais fait d'office : changer de sortie coupe
+///   les connexions ouvertes, c'est à l'utilisateur de choisir le moment.
+public struct HomeExitWatch: Sendable, Equatable {
+    public static let interval: TimeInterval = 30
+    public static let failuresBeforeFallback = 3
+    public static let successesBeforeOffer = 3
+
+    public enum State: Sendable, Equatable {
+        /// Rien à surveiller (sortie Relais choisie, mode éteint).
+        case idle
+        /// Sortie Maison en service.
+        case watching(failures: Int)
+        /// Repli fait : on attend que la maison réponde de nouveau.
+        case fellBack(successes: Int)
+        /// Retour proposé ; plus rien à faire jusqu'au prochain choix.
+        case offered
+    }
+
+    public enum Action: Sendable, Equatable {
+        case none
+        case fallBack
+        case offerReturn
+    }
+
+    public private(set) var state: State = .idle
+
+    public init() {}
+
+    /// La sortie Maison vient d'être appliquée (choix de l'utilisateur ou retour proposé accepté).
+    public mutating func homeExitApplied() { state = .watching(failures: 0) }
+
+    /// Sortie Relais choisie à la main, ou mode éteint : on oublie tout.
+    public mutating func reset() { state = .idle }
+
+    /// Un repli est en cours (la maison n'a pas encore répondu de nouveau).
+    public var hasFallenBack: Bool {
+        if case .fellBack = state { return true }
+        return false
+    }
+
+    /// Un essai d'Internet par la sortie Maison.
+    public mutating func internetCheck(ok: Bool, tunnelAnswers: Bool) -> Action {
+        guard case .watching(let failures) = state else { return .none }
+        if ok { state = .watching(failures: 0); return .none }
+        guard tunnelAnswers else { return .none }
+        if failures + 1 >= Self.failuresBeforeFallback {
+            state = .fellBack(successes: 0)
+            return .fallBack
+        }
+        state = .watching(failures: failures + 1)
+        return .none
+    }
+
+    /// Un essai de la maison, après un repli.
+    public mutating func homeCheck(ok: Bool) -> Action {
+        guard case .fellBack(let successes) = state else { return .none }
+        guard ok else { state = .fellBack(successes: 0); return .none }
+        if successes + 1 >= Self.successesBeforeOffer {
+            state = .offered
+            return .offerReturn
+        }
+        state = .fellBack(successes: successes + 1)
+        return .none
+    }
+}
+
 /// Où en est le mode, vu de l'app.
 public enum VoyagePhase: Equatable, Sendable {
     case off
     /// Demandé, mais le tunnel est arrêté.
     case waitingTunnel
     case checkingPortal
+    /// Demandé, en attente de la première décision « maison ou pas » au montage du tunnel.
+    case waitingHome
     /// Demandé, refusé tant que le portail du réseau n'est pas passé (T5).
     case waitingPortal(String)
     case active
@@ -164,6 +359,8 @@ public enum VoyageText {
             return LineText(tr("◎ Demandé : s'allumera quand le tunnel sera monté."), .warning)
         case .checkingPortal:
             return LineText(tr("◎ Vérification du portail de ce réseau…"), .warning)
+        case .waitingHome:
+            return LineText(tr("◎ Vérification du réseau : maison ou ailleurs…"), .warning)
         case .waitingPortal(let detail):
             return LineText(tr("◎ Passe d'abord le portail de ce réseau (\(detail)). Nouvel essai toutes les 15 s."), .warning)
         case .active:
@@ -172,6 +369,31 @@ public enum VoyageText {
             return LineText(tr("Suspendu : le Mac est sur le réseau de la maison. Il se rallumera ailleurs, après le portail."))
         case .failed(let detail):
             return LineText(tr("✕ Échec : \(detail)"), .bad)
+        }
+    }
+
+    /// Libellés du sélecteur de sortie (N1).
+    public static func exitLabel(_ exit: VoyageExit) -> String {
+        switch exit {
+        case .relay: return tr("Relais")
+        case .home: return tr("Maison")
+        }
+    }
+
+    /// Ligne sous le sélecteur : par où le trafic sort, et le repli éventuel. `homeName` : le nom
+    /// affiché de la maison (réglage), `applied` : la sortie en service dans l'extension, si connue.
+    public static func exitLine(wanted: VoyageExit, applied: VoyageExit?, fellBack: Bool, homeName: String) -> LineText {
+        if fellBack, wanted == .relay {
+            return LineText(tr("⚠ \(homeName) ne répond plus : sortie par le relais. Changer de sortie coupe une fois les connexions ouvertes."), .warning)
+        }
+        if let applied, applied != wanted {
+            return LineText(tr("◎ Changement de sortie en cours…"), .warning)
+        }
+        switch wanted {
+        case .relay:
+            return LineText(tr("Sortie par le relais. Changer de sortie coupe une fois les connexions ouvertes."))
+        case .home:
+            return LineText(tr("Sortie par \(homeName) : son adresse, pour le streaming. Changer de sortie coupe une fois les connexions ouvertes."))
         }
     }
 }

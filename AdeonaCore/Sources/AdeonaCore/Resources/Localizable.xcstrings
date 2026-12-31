@@ -173,6 +173,16 @@
         }
       }
     },
+    "%@ demande de passer son portail : la fenêtre de macOS s'ouvre d'elle-même. Le tunnel y passera dès le portail franchi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ asks you to get through its portal: the macOS window opens by itself. The tunnel will use it as soon as the portal is passed."
+          }
+        }
+      }
+    },
     "%@ est un lien au forfait. Le test consommera jusqu'à %@ (%@ par sens)." : {
       "localizations" : {
         "en" : {
@@ -185,6 +195,26 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ est un lien au forfait. Le test consommera jusqu'à %2$@ (%3$@ par sens)."
+          }
+        }
+      }
+    },
+    "%@ ne répond plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Not Responding"
+          }
+        }
+      }
+    },
+    "%@ répond de nouveau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Is Back"
           }
         }
       }
@@ -927,6 +957,26 @@
         }
       }
     },
+    "Extension %@ embarquée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension %@ (bundled)"
+          }
+        }
+      }
+    },
+    "Extension %@ en service, %@ embarquée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension %1$@ running, %2$@ bundled"
+          }
+        }
+      }
+    },
     "Faible" : {
       "localizations" : {
         "en" : {
@@ -943,6 +993,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fixed"
+          }
+        }
+      }
+    },
+    "HomeExitAddress : une adresse IPv4 attendue, pas « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HomeExitAddress: an IPv4 address expected, not “%@”"
+          }
+        }
+      }
+    },
+    "HomeExitDNS : adresses IPv4 séparées par des virgules attendues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HomeExitDNS: comma-separated IPv4 addresses expected"
+          }
+        }
+      }
+    },
+    "HomeExitDNS sans HomeExitAddress : ignoré, pas de sortie Maison" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HomeExitDNS without HomeExitAddress: ignored, no home exit"
           }
         }
       }
@@ -1339,6 +1419,16 @@
         }
       }
     },
+    "Le trafic sort toujours par le relais. « %@ » pour y revenir : les connexions ouvertes seront coupées une fois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traffic still leaves through the relay. “%@” to go back: open connections will be dropped once."
+          }
+        }
+      }
+    },
     "Le tunnel est coupé : la maison n'est joignable que si vous y êtes." : {
       "localizations" : {
         "en" : {
@@ -1531,6 +1621,22 @@
         }
       }
     },
+    "Mode Voyage : Internet ne sortait plus par %@. Le trafic sort maintenant par le relais. Une notification dira quand %@ répond de nouveau." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mode Voyage : Internet ne sortait plus par %1$@. Le trafic sort maintenant par le relais. Une notification dira quand %2$@ répond de nouveau."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel Mode: the Internet no longer left through %@. Traffic now leaves through the relay. A notification will say when %@ is back."
+          }
+        }
+      }
+    },
     "Moyenne" : {
       "localizations" : {
         "en" : {
@@ -1675,6 +1781,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loss not measured"
+          }
+        }
+      }
+    },
+    "Portail à passer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portal to get through"
           }
         }
       }
@@ -1995,6 +2111,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup #%lld"
+          }
+        }
+      }
+    },
+    "Sortie par %@ : son adresse, pour le streaming. Changer de sortie coupe une fois les connexions ouvertes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaving through %@: its address, for streaming. Changing the exit drops open connections once."
+          }
+        }
+      }
+    },
+    "Sortie par le relais. Changer de sortie coupe une fois les connexions ouvertes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaving through the relay. Changing the exit drops open connections once."
+          }
+        }
+      }
+    },
+    "Sortir par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave through %@"
           }
         }
       }
@@ -3419,6 +3565,32 @@
         }
       }
     },
+    "sortie Maison %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "home exit %@"
+          }
+        }
+      }
+    },
+    "sortie Maison %@, DNS %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sortie Maison %1$@, DNS %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "home exit %@, DNS %@"
+          }
+        }
+      }
+    },
     "tout va bien" : {
       "localizations" : {
         "en" : {
@@ -3755,6 +3927,26 @@
         }
       }
     },
+    "◎ %@ : valide l'accès sur la page du portail · le tunnel reste sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ %1$@: sign in on the portal page · the tunnel stays on %2$@"
+          }
+        }
+      }
+    },
+    "◎ Changement de sortie en cours…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Changing the exit…"
+          }
+        }
+      }
+    },
     "◎ Connexion de secours : « %@ »%@" : {
       "localizations" : {
         "en" : {
@@ -3817,6 +4009,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "◎ Checking this network’s captive portal…"
+          }
+        }
+      }
+    },
+    "◎ Vérification du réseau : maison ou ailleurs…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◎ Checking the network: home or away…"
+          }
+        }
+      }
+    },
+    "⚠ %@ ne répond plus : sortie par le relais. Changer de sortie coupe une fois les connexions ouvertes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠ %@ is not responding: leaving through the relay. Changing the exit drops open connections once."
           }
         }
       }
