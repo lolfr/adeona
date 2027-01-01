@@ -352,20 +352,15 @@ final class AppModel {
     /// doit se redessiner que si son dessin change (pas à chaque mesure du RTT).
     private(set) var menuBarLabel: MenuBarLabelState?
 
-    /// Recalcule l'état, puis se réabonne à ses sources (Observation ne prévient qu'une fois).
-    private func trackState() {
-        let fresh = withObservationTracking { deriveState() } onChange: { [weak self] in
-            Task { @MainActor [weak self] in self?.trackState() }
+    /// Deux suivis indépendants, ouverts UNE fois au démarrage : l'étiquette suit `state` toute
+    /// seule, l'état ne doit pas la relancer (chaque relance laisserait un abonné de plus).
+    private func startTracking() {
+        ObservationLoop.start(self) { $0.deriveState() } apply: { model, fresh in
+            if fresh != model.storedState { model.storedState = fresh }
         }
-        if fresh != storedState { storedState = fresh }
-        trackLabel()
-    }
-
-    private func trackLabel() {
-        let label = withObservationTracking { MenuBarLabelState(state: state, prefs: prefs) } onChange: { [weak self] in
-            Task { @MainActor [weak self] in self?.trackLabel() }
+        ObservationLoop.start(self) { MenuBarLabelState(state: $0.state, prefs: $0.prefs) } apply: { model, label in
+            if label != model.menuBarLabel { model.menuBarLabel = label }
         }
-        if label != menuBarLabel { menuBarLabel = label }
     }
 
     private func deriveState() -> UIState {
@@ -605,7 +600,7 @@ final class AppModel {
     // MARK: - Vie de l'app
 
     private func bootstrap() async {
-        trackState()
+        startTracking()
         tunnel.journal = journal
         sysext.journal = journal
         surveillance.fallbackOrder = prefs.fallbackOrder
